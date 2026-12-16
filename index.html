@@ -58,10 +58,12 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
         <p class="note" id="pidnote"></p>
         <select id="lang" hidden><option value="en">English</option><option value="zh">中文</option></select>
       </div>
+      <div id="orderBox" hidden><!-- 受測者自行操作，不顯示條件順序與代碼表（資料仍會記錄 order 欄） -->
       <p style="margin:12px 0 4px"><span class="en">Condition order</span><span class="zh">條件順序</span> (<span id="otitle"></span>):</p>
       <div class="chips" id="ochips"></div>
       <button class="btn ghost" id="reroll" style="min-height:36px;padding:4px 12px;font-size:14px"><span class="en">Shuffle again</span><span class="zh">重新隨機</span></button>
       <table class="m" aria-label="Condition codes"><tr><th><span class="en">Beep-beep (same volume)</span><span class="zh">嗶嗶（音量相同）</span></th><td>A <span class="en">slow, 2 s pause</span><span class="zh">慢，停頓 2 秒</span></td><td>B <span class="en">medium, 1 s pause</span><span class="zh">中，停頓 1 秒</span></td><td>C <span class="en">fast, 0.25 s pause</span><span class="zh">快，停頓 0.25 秒</span></td></tr><tr><th><span class="en">Voice (louder + shorter pause)</span><span class="zh">語音（越大聲，停頓越短）</span></th><td>D <span class="en">soft, slow speech</span><span class="zh">小聲，慢速</span></td><td>E <span class="en">medium, faster, higher</span><span class="zh">中等，較快，較高音</span></td><td>F <span class="en">loud, very fast, shrill</span><span class="zh">大聲，很快，尖銳</span></td></tr></table>
+      </div>
       <div class="row" style="margin-top:16px">
         <button class="btn" id="bPractice"><span class="en">Start practice round</span><span class="zh">開始練習回合</span></button>
         <button class="btn ghost" id="bSkip"><span class="en">Skip practice → Round 1</span><span class="zh">跳過練習 → 第 1 回合</span></button>
