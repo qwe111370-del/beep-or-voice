@@ -1,5 +1,9 @@
 # Beep or Voice 實驗網頁
 
+- 網站：https://qwe111370-del.github.io/beep-or-voice/
+- 資料試算表：https://docs.google.com/spreadsheets/d/1rkW6gPLvWBgbNmHhd3bxqQMNlpegrKXEKeNiCunWQiQ/edit（工作表 `data`）
+- 更新網頁：改 `index.html` 後 `git push`，約 1 分鐘後生效。
+
 - `index.html`：實驗網頁（原 `Beep_or_Voice_game.html`，加上雲端自動上傳）。
 - `apps_script/Code.gs`：貼進 Google 試算表的 Apps Script，負責接收資料。
 
