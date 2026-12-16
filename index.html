@@ -403,7 +403,7 @@ $('#merge').addEventListener('change',async e=>{let added=0,skipped=0;
  sv('bv.rows',rows);dataStat();$('#mstat').innerHTML=T(`Added ${added} rounds${skipped?`, skipped ${skipped} already here`:''}.`,`已新增 ${added} 回合${skipped?`，略過 ${skipped} 筆重複資料`:''}。`);e.target.value='';});
 dataStat();
 /* ---------- cloud sync：Google 試算表（Apps Script 網頁應用程式） ---------- */
-const CLOUD_URL='__CLOUD_URL__';
+const CLOUD_URL='https://script.google.com/macros/s/AKfycbzcnFXfM6-1jAzKqjlij3bx78wvaBN1JqX7Qx829zDPbVIdThZjVmwYl7h_X7sumHlyvw/exec';
 const rid=r=>[r.participant_code||'',r.participant,r.round,r.timestamp].join('|');
 let cq=ld('bv.cloudq',[]),cBusy=false,cErr=false,cOk=ld('bv.cloudok',0);
 function cloudStat(){const el=$('#cstat');if(!CLOUD_URL||CLOUD_URL.startsWith('__')){el.innerHTML=T('Cloud upload is not set up yet.','尚未設定雲端上傳。');return}
