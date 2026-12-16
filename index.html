@@ -180,7 +180,7 @@ const williams=p=>WILL.map(x=>CODES[(x+orderRow(p))%6]);
 const randOrder=()=>{const a=[...CODES];for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let curOrder=null;
 const orderFor=p=>S.orderMode==='williams'?williams(p):(curOrder||(curOrder=randOrder()));
-const DEF={dur:120,alertAt:60,win:10,slow:2,medium:1,fast:0.25,lenSlow:0.3,lenMed:0.15,lenFast:0.07,inSlow:0.25,inMed:0.12,inFast:0.05,hzSlow:1000,hzMed:1000,hzFast:1000,gapSoft:1,gapMed:0.5,gapLoud:0.25,rateSoft:0.75,rateMed:1.4,rateLoud:2,pitchSoft:1,pitchMed:1.5,pitchLoud:2,voiceBase:1,soft:10,mid:50,loud:100,rows:8,cols:12,types:20,freq:1000,beepLen:0.15,vol:0.3,voiceName:'',practice:60,timer:'bar',orderMode:'random',seed:2026,voiceText:'One minute left'};
+const DEF={dur:120,alertAt:60,win:10,slow:2,medium:1,fast:0.25,lenSlow:0.3,lenMed:0.15,lenFast:0.07,inSlow:0.25,inMed:0.12,inFast:0.05,hzSlow:1000,hzMed:1000,hzFast:1000,gapSoft:1,gapMed:0.5,gapLoud:0.25,rateSoft:0.75,rateMed:1.4,rateLoud:2,pitchSoft:1,pitchMed:1.5,pitchLoud:2,voiceBase:1,soft:10,mid:50,loud:100,rows:8,cols:12,types:20,freq:1000,beepLen:0.15,vol:0.3,voiceName:'',practice:60,timer:'bar',orderMode:'williams',seed:2026,voiceText:'One minute left'};
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const T=(e,z)=>`<span class="en">${e}</span><span class="zh">${z}</span>`;
@@ -192,6 +192,7 @@ let rows=ld('bv.rows',[]);
 if(!S.beepV3){if(S.slow===1)S.slow=3;if(S.medium===0.5)S.medium=1;S.beepV3=1;sv('bv.settings7',S);}
 if(!S.pitchV6){S.pitchMed=1.5;S.pitchLoud=2;S.pitchV6=1;sv('bv.settings7',S);}
 if(!S.voiceV5){S.soft=10;S.mid=50;S.loud=100;S.rateSoft=0.75;S.rateMed=1.4;S.rateLoud=2;S.voiceV5=1;sv('bv.settings7',S);}
+if(!S.orderV7){S.orderMode='williams';S.orderV7=1;sv('bv.settings7',S);}
 if(!S.beepV4){if(S.slow===3)S.slow=2;S.beepV4=1;sv('bv.settings7',S);}
 const EXP=()=>($('#exp').value||'').trim();
 const setLang=v=>{document.body.classList.remove('l-en','l-zh','l-both');document.body.classList.add('l-'+v);$('#lang').value=v;document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===v));sv('bv.lang',v)};
