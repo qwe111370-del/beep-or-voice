@@ -44,6 +44,10 @@ table.m{border-collapse:collapse;width:100%;font-size:14px}table.m td,table.m th
 details summary{cursor:pointer;font-weight:800;min-height:32px}
 textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px/1.4 monospace}
 </style>
+<style>/* 受測者畫面隱藏聲音試聽、設定、資料區；網址加 ?admin 才顯示 */
+body:not(.admin) .adm{display:none!important}
+body:not(.admin) #setup .grid2{grid-template-columns:1fr!important}
+</style>
 <section id="setup">
   <div class="lt" role="group" aria-label="Language" style="float:right"><button data-lang="en">English</button><button data-lang="zh">中文</button></div>
   <h1><span class="en">Beep or voice? Matching game</span><span class="zh">嗶聲還是語音？配對遊戲</span></h1>
@@ -68,7 +72,7 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
         <button class="btn ghost" id="bSkip"><span class="en">Skip practice → Round 1</span><span class="zh">跳過練習 → 第 1 回合</span></button>
       </div>
     </div>
-    <div class="card">
+    <div class="card adm">
       <h3><span class="en">2 · Sounds (check volume with headphones)</span><span class="zh">2 · 聲音（請戴耳機確認音量）</span></h3>
       <div class="row" id="tests"></div>
       <label class="f" style="margin-top:12px"><span class="en">Speech voice (used when no clip is uploaded)</span><span class="zh">語音聲音（未上傳錄音檔時使用）</span><select id="vsel"></select></label>
@@ -77,13 +81,13 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
       <p class="note"><span class="en">A recorded clip sounds the same on every computer; browser speech varies. Every alert plays from second 60 to 70 of the game (60 to 50 s left). Beep: a double beep (beep-beep), then a pause, then repeat, same volume. A slow: long 0.3 s beeps, 0.25 s apart, 2 s pause. B medium: 0.15 s beeps, 0.12 s apart, 1 s pause. C fast: short 0.07 s beeps, 0.05 s apart, 0.25 s pause. Voice: says the phrase, pauses, then repeats: D soft, slow speech (0.75×), normal pitch, 1 s pause; E medium, faster (1.4×), higher and tenser pitch, 0.5 s pause; F loud, very fast (2×), high shrill pitch, 0.25 s pause; volumes 10% / 50% / 100% of max (−20 / −6 / 0 dB). Set the laptop volume so that F is loud but comfortable. Beep volume is 0.3; fine-tune it by ear in Settings.</span><span class="zh">錄音檔在每台電腦上聽起來都一樣；瀏覽器語音會因電腦而異。所有提示都在遊戲第 60 到 70 秒播放（剩下 60 到 50 秒）。嗶聲：「嗶嗶」兩聲後停頓再重複，音量相同。A 慢：每聲 0.3 秒，間隔 0.25 秒，停頓 2 秒。B 中：每聲 0.15 秒，間隔 0.12 秒，停頓 1 秒。C 快：每聲 0.07 秒，間隔 0.05 秒，停頓 0.25 秒。語音：說完一句後停頓再重複：D 小聲、慢速（0.75 倍）、正常音調、停頓 1 秒；E 中等、較快（1.4 倍）、音調較高、停頓 0.5 秒；F 大聲、很快（2 倍）、尖銳高音、停頓 0.25 秒；音量為最大值的 10% / 50% / 100%（−20 / −6 / 0 dB）。請調整筆電音量，讓 F 夠大聲但不刺耳。嗶聲音量為 0.3，可在設定中依聽感微調。</span></p>
     </div>
   </div>
-  <div class="card" style="margin-top:20px">
+  <div class="card adm" style="margin-top:20px">
     <details><summary><span class="en">Settings</span><span class="zh">設定</span></summary>
       <div class="fields" id="sets" style="margin-top:10px"></div>
       <p class="note"><span class="en">Each round uses the same board for every participant (seed + round number), so boards are comparable. When a board is cleared a new one appears, so play always lasts the full 2 minutes. Scores at 30, 60, 90 and 120 s are saved automatically.</span><span class="zh">每位受試者在同一回合使用相同的盤面（種子 + 回合數），方便比較。清空盤面後會出現新盤面，因此每回合都會玩滿 2 分鐘。第 30、60、90、120 秒的分數會自動儲存。</span></p>
     </details>
   </div>
-  <div class="card" style="margin-top:20px">
+  <div class="card adm" style="margin-top:20px">
     <h3><span class="en">3 · Data</span><span class="zh">3 · 資料</span></h3>
     <p id="dstat" class="note"></p>
     <p id="cstat" class="note"></p>
@@ -172,6 +176,7 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
 <script>
 {
 const $=s=>document.querySelector(s);
+if(new URLSearchParams(location.search).has('admin')){document.body.classList.add('admin');$('#orderBox').hidden=false;}
 const EMO=['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🍋','🍉','🥑','🍐','🥕','🌽','🍔','🌭','🍟','🧁','🍩','🍄'];
 const COND={A:['beep','slow'],B:['beep','medium'],C:['beep','fast'],D:['voice','soft'],E:['voice','medium'],F:['voice','loud']};
 const CODES='ABCDEF';
