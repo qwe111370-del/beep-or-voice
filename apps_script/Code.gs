@@ -48,8 +48,55 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
+  const a = (e && e.parameter && e.parameter.action) || '';
+  if (a === 'config') return out({ ok: true, hosts: getHosts() });
+  if (a === 'claim') return out(claim(String(e.parameter.code || '').slice(0, 60), String(e.parameter.exp || '').slice(0, 60)));
   return out({ ok: true, msg: 'Beep or Voice endpoint is running' });
+}
+
+// 主持人名單：試算表的 experimenters 工作表，A2 起每列一位
+function getHosts() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('experimenters');
+  if (!sh) { sh = ss.insertSheet('experimenters'); sh.getRange(1, 1).setValue('主持人名單（每列一位，從 A2 開始）'); }
+  const n = sh.getLastRow();
+  return n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]).trim()).filter(String) : [];
+}
+
+// 受試者編號：全體共用流水號。按開始時保留，HOLD_MIN 分鐘內沒有完成第 1 回合就釋放給下一位
+const HOLD_MIN = 15;
+function claim(code, exp) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const used = new Set();
+    const data = ss.getSheetByName(SHEET_NAME);
+    if (data && data.getLastRow() > 1) {
+      const head = data.getRange(1, 1, 1, data.getLastColumn()).getValues()[0].map(String);
+      const c = head.indexOf('participant');
+      if (c >= 0) data.getRange(2, c + 1, data.getLastRow() - 1, 1).getValues().forEach(r => { const v = Number(r[0]); if (v > 0) used.add(v); });
+    }
+    let res = ss.getSheetByName('numbering');
+    if (!res) { res = ss.insertSheet('numbering'); res.appendRow(['participant', 'participant_code', 'experimenter', 'claimed_at']); res.setFrozenRows(1); }
+    const now = new Date(), cut = now.getTime() - HOLD_MIN * 60000;
+    const list = res.getLastRow() > 1 ? res.getRange(2, 1, res.getLastRow() - 1, 4).getValues() : [];
+    const active = list.filter(r => new Date(r[3]).getTime() > cut);
+    if (code) {
+      const mine = active.filter(r => String(r[1]) === code && String(r[2]) === exp && !used.has(Number(r[0]))).pop();
+      if (mine) return { ok: true, n: Number(mine[0]), reused: true };
+    }
+    const held = new Set(active.map(r => Number(r[0])));
+    let n = 1;
+    while (used.has(n) || held.has(n)) n++;
+    res.appendRow([n, clean(code), clean(exp), now]);
+    return { ok: true, n: n };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // 避免公式注入：以 = + - @ 開頭的文字前面加單引號，數字照原樣

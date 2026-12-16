@@ -52,8 +52,10 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
     <div class="card">
       <h3><span class="en">1 · Participant</span><span class="zh">1 · 受試者</span></h3>
       <div class="fields">
+        <label class="f"><span class="en">Experimenter (host)</span><span class="zh">實驗主持人</span><select id="host"><option value="">Loading… / 載入中…</option></select></label>
         <label class="f"><span class="en">Participant code (no real names)</span><span class="zh">受測者代號（請勿填真實姓名）</span><input id="exp" type="text" placeholder="e.g. P01" autocomplete="off"></label>
         <label class="f"><span class="en">Participant no. (1–18)</span><span class="zh">受試者編號（1–18）</span><input id="pid" type="number" min="1" value="1"></label>
+        <p class="note" id="pidnote"></p>
         <select id="lang" hidden><option value="en">English</option><option value="zh">中文</option></select>
       </div>
       <p style="margin:12px 0 4px"><span class="en">Condition order</span><span class="zh">條件順序</span> (<span id="otitle"></span>):</p>
@@ -293,7 +295,7 @@ const tileEl=(r,c)=>board.querySelector(`[data-r="${r}"][data-c="${c}"]`);
 function startSession(practice){
  const p=Math.max(1,parseInt(pidEl.value)||1);
  if(S.rows*S.cols%2)S.cols++;
- P={p,exp:EXP(),order:orderFor(p),round:practice?0:1,practice};prepRound();
+ P={p,exp:EXP(),host:($('#host').value||''),order:orderFor(p),round:practice?0:1,practice};prepRound();
 }
 function newGrid(seed){const r=rng(seed),g=makeBoard(S.rows,S.cols,S.types,r);if(!anyMove(g))reshuffle(g,r);return{g,r};}
 function prepRound(){
@@ -342,7 +344,7 @@ function finish(aborted){
  for(const s of SNAPS)if(G.snap[s]===undefined&&!aborted)G.snap[s]=G.score;
  const a=G.alertT,A=G.alert,cnt=(arr,f)=>arr.filter(f).length,[snd,level]=COND[G.code],sn=k=>G.snap[k]??'';
  const after=a===null?[]:G.match.filter(x=>x>=a),rt=(x,y)=>x===''||y===''?'':+((x-y)/30).toFixed(3);
- G.rec={participant_code:P.exp,language:$('#lang').value,participant:P.p,order:P.order.join(''),order_mode:S.orderMode,round:P.round,condition:G.code,sound:snd,level,interval_s:A?A.iv:'',pause_s:A?A.gap:'',beep_len_s:A&&snd==='beep'?A.L:'',beep_inner_gap_s:A&&snd==='beep'?A.IG:'',beep_hz:A&&snd==='beep'?A.HZ:'',
+ G.rec={experimenter:P.host,participant_code:P.exp,language:$('#lang').value,participant:P.p,order:P.order.join(''),order_mode:S.orderMode,round:P.round,condition:G.code,sound:snd,level,interval_s:A?A.iv:'',pause_s:A?A.gap:'',beep_len_s:A&&snd==='beep'?A.L:'',beep_inner_gap_s:A&&snd==='beep'?A.IG:'',beep_hz:A&&snd==='beep'?A.HZ:'',
   alert_plays:A?A.reps:'',volume:A?A.vol:'',voice_speed:A&&snd==='voice'?A.speed:'',voice_pitch:A&&snd==='voice'?A.pitch:'',
   score:G.score,S30:sn(30),S60:sn(60),S90:sn(90),S120:sn(120),pre_rate:rt(sn(60),sn(30)),post_rate:rt(sn(90),sn(60)),
   pairs_cleared:G.match.length,boards_cleared:G.boards,
@@ -381,11 +383,11 @@ $('#plist').addEventListener('click',e=>{const pl=e.target.closest('[data-play]'
  if(pk){pPick=pk.dataset.pick;document.querySelectorAll('.pref').forEach(x=>x.classList.toggle('on',x.dataset.c===pPick));$('#pDone').disabled=false;}});
 $('#pDone').addEventListener('click',()=>{if(pPlay)pPlay.stop();const a1=$('#oq1').value.trim(),a2=$('#oq2').value.trim();rows.forEach(r=>{if(+r.participant===P.p&&(r.participant_code||'')===(P.exp||'')){r.preferred_alert=pPick;r.q1_differences_noticed=a1;r.q2_effect_on_play=a2}});sv('bv.rows',rows);dataStat();cloudPush(rows.filter(r=>+r.participant===P.p&&(r.participant_code||'')===(P.exp||'')));show('done');});
 $('#back').addEventListener('click',()=>{pidEl.value=P.p+1;showOrder();show('setup');});
-$('#bPractice').addEventListener('click',()=>{ensureAC();startSession(true)});
-$('#bSkip').addEventListener('click',()=>{ensureAC();startSession(false)});
+$('#bPractice').addEventListener('click',()=>{ensureAC();beginSession(true)});
+$('#bSkip').addEventListener('click',()=>{ensureAC();beginSession(false)});
 
 /* ---------- data export ---------- */
-const FIRST=['participant_code','participant','round','condition','sound','level','heard_alert','urgency','annoyance','perceived_speed','perceived_loudness','stress','fatigue','preferred_alert','q1_differences_noticed','q2_effect_on_play','score','S30','S60','S90','S120','pre_rate','post_rate'];
+const FIRST=['experimenter','participant_code','participant','round','condition','sound','level','heard_alert','urgency','annoyance','perceived_speed','perceived_loudness','stress','fatigue','preferred_alert','q1_differences_noticed','q2_effect_on_play','score','S30','S60','S90','S120','pre_rate','post_rate'];
 function csv(){if(!rows.length)return'';const k=FIRST.filter(x=>rows.some(r=>x in r));rows.forEach(r=>Object.keys(r).forEach(x=>{if(!k.includes(x))k.push(x)}));const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  return [k.join(','),...rows.map(r=>k.map(x=>q(r[x])).join(','))].join('\n');}
 function dataStat(){const ps=new Set(rows.map(r=>(r.participant_code||'')+'#'+r.participant)),ex=new Set(rows.map(r=>r.participant_code||'(no code)'));
@@ -420,6 +422,27 @@ async function cloudFlush(){if(!CLOUD_URL||CLOUD_URL.startsWith('__')||cBusy||!c
 addEventListener('online',cloudFlush);setInterval(cloudFlush,30000);
 addEventListener('pagehide',()=>{if(cq.length&&CLOUD_URL&&!CLOUD_URL.startsWith('__')&&navigator.sendBeacon){try{navigator.sendBeacon(CLOUD_URL,new Blob([JSON.stringify({rows:cq.slice(0,50)})],{type:'text/plain;charset=utf-8'}))}catch(e){}}});
 cloudFlush();
+/* ---------- 主持人名單與雲端自動編號 ---------- */
+const cloudOn=()=>!!CLOUD_URL&&!CLOUD_URL.startsWith('__');
+const hostEl=$('#host');
+function fillHosts(list){const keep=hostEl.value||ld('bv.host','');hostEl.innerHTML='';
+ const o0=document.createElement('option');o0.value='';o0.textContent=list.length?'— 請選擇 / Choose —':'（尚未設定名單 / no list）';hostEl.appendChild(o0);
+ list.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;hostEl.appendChild(o)});
+ if(list.includes(keep))hostEl.value=keep;}
+hostEl.addEventListener('change',()=>sv('bv.host',hostEl.value));
+if(cloudOn()){pidEl.readOnly=true;$('#pidnote').innerHTML=T('Assigned automatically by the cloud when you press Start.','按「開始」時由雲端自動分配編號。');
+ fetch(CLOUD_URL+'?action=config').then(r=>r.json()).then(j=>fillHosts((j&&j.hosts)||[])).catch(()=>{fillHosts(ld('bv.host','')?[ld('bv.host','')]:[]);});}
+else fillHosts([]);
+async function beginSession(practice){
+ if(!cloudOn()){startSession(practice);return}
+ if(hostEl.options.length>1&&!hostEl.value){$('#pidnote').innerHTML=T('Please choose the experimenter first.','請先選擇實驗主持人。');hostEl.focus();return}
+ const bs=[$('#bPractice'),$('#bSkip')];bs.forEach(b=>b.disabled=true);$('#pidnote').innerHTML=T('Getting participant number…','正在取得受試者編號…');
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  const r=await fetch(`${CLOUD_URL}?action=claim&code=${encodeURIComponent(EXP())}&exp=${encodeURIComponent(hostEl.value)}`,{signal:ctl.signal});clearTimeout(tm);
+  const j=await r.json();if(!j||!j.ok||!(j.n>0))throw new Error((j&&j.error)||'claim failed');
+  pidEl.value=j.n;curOrder=null;showOrder();$('#pidnote').innerHTML=T(`Participant no. ${j.n} assigned.`,`已分配受試者編號 ${j.n}。`);}
+ catch(e){pidEl.readOnly=false;$('#pidnote').innerHTML=T('Could not reach the cloud; using the number shown (you can edit it).','無法連到雲端，改用目前顯示的編號（可手動修改）。');}
+ bs.forEach(b=>b.disabled=false);startSession(practice);}
 let dl=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(d)$('#bDl').hidden=false}).catch(()=>{});
 const inArtifact=!!(window.claude&&window.claude.use);if(!inArtifact)$('#bDl').hidden=false;
