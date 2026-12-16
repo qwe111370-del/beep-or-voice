@@ -54,7 +54,7 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
       <div class="fields">
         <label class="f"><span class="en">Experimenter (host)</span><span class="zh">實驗主持人</span><select id="host"><option value="">Loading… / 載入中…</option></select></label>
         <label class="f"><span class="en">Participant code (no real names)</span><span class="zh">受測者代號（請勿填真實姓名）</span><input id="exp" type="text" placeholder="e.g. P01" autocomplete="off"></label>
-        <label class="f"><span class="en">Participant no. (1–18)</span><span class="zh">受試者編號（1–18）</span><input id="pid" type="number" min="1" value="1"></label>
+        <label class="f" id="pidBox"><span class="en">Participant no. (1–18)</span><span class="zh">受試者編號（1–18）</span><input id="pid" type="number" min="1" value="1"></label>
         <p class="note" id="pidnote"></p>
         <select id="lang" hidden><option value="en">English</option><option value="zh">中文</option></select>
       </div>
@@ -433,7 +433,7 @@ function fillHosts(list){const keep=hostEl.value||ld('bv.host','');hostEl.innerH
  list.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;hostEl.appendChild(o)});
  if(list.includes(keep))hostEl.value=keep;}
 hostEl.addEventListener('change',()=>sv('bv.host',hostEl.value));
-if(cloudOn()){pidEl.readOnly=true;$('#pidnote').innerHTML=T('Assigned automatically by the cloud when you press Start.','按「開始」時由雲端自動分配編號。');
+if(cloudOn()){pidEl.readOnly=true;$('#pidBox').hidden=true;
  fetch(CLOUD_URL+'?action=config').then(r=>r.json()).then(j=>fillHosts((j&&j.hosts)||[])).catch(()=>{fillHosts(ld('bv.host','')?[ld('bv.host','')]:[]);});}
 else fillHosts([]);
 async function beginSession(practice){
@@ -444,7 +444,7 @@ async function beginSession(practice){
   const r=await fetch(`${CLOUD_URL}?action=claim&code=${encodeURIComponent(EXP())}&exp=${encodeURIComponent(hostEl.value)}`,{signal:ctl.signal});clearTimeout(tm);
   const j=await r.json();if(!j||!j.ok||!(j.n>0))throw new Error((j&&j.error)||'claim failed');
   pidEl.value=j.n;curOrder=null;showOrder();$('#pidnote').innerHTML=T(`Participant no. ${j.n} assigned.`,`已分配受試者編號 ${j.n}。`);}
- catch(e){pidEl.readOnly=false;$('#pidnote').innerHTML=T('Could not reach the cloud; using the number shown (you can edit it).','無法連到雲端，改用目前顯示的編號（可手動修改）。');}
+ catch(e){pidEl.readOnly=false;$('#pidBox').hidden=false;$('#pidnote').innerHTML=T('Could not reach the cloud; using the number shown (you can edit it).','無法連到雲端，改用目前顯示的編號（可手動修改）。');}
  bs.forEach(b=>b.disabled=false);startSession(practice);}
 let dl=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(d)$('#bDl').hidden=false}).catch(()=>{});
