@@ -227,7 +227,7 @@ const ensureAC=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioCon
 const va=new Audio();va.preload='auto';let voiceDur=null,hasVoice=false;
 va.addEventListener('loadedmetadata',()=>{voiceDur=va.duration;$('#vstat').innerHTML=T(`recorded clip loaded (${voiceDur.toFixed(2)} s)`,`已載入錄音檔（${voiceDur.toFixed(2)} 秒）`)});
 function setVoice(url,save){va.src=url;hasVoice=true;if(save&&!sv('bv.voice',url))$('#vstat').innerHTML+=T(' (too large to remember — re-upload next time)','（檔案太大無法記住，下次請重新上傳）');}
-const stored=ld('bv.voice',null);if(stored)setVoice(stored,false);
+const stored=ld('bv.voice',null);if(stored)setVoice(stored,false);else setVoice('audio/one_minute_left.mp3',false);/* 預設錄音檔：所有受測者聽到同一個聲音 */
 $('#vfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setVoice(r.result,true);r.readAsDataURL(f);});
 
 function playAlert(code){
