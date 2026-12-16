@@ -52,7 +52,7 @@ textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1p
     <div class="card">
       <h3><span class="en">1 · Participant</span><span class="zh">1 · 受試者</span></h3>
       <div class="fields">
-        <label class="f"><span class="en">Experimenter name</span><span class="zh">實驗人員姓名</span><input id="exp" type="text" placeholder="e.g. Ploy"></label>
+        <label class="f"><span class="en">Participant code (no real names)</span><span class="zh">受測者代號（請勿填真實姓名）</span><input id="exp" type="text" placeholder="e.g. P01" autocomplete="off"></label>
         <label class="f"><span class="en">Participant no. (1–18)</span><span class="zh">受試者編號（1–18）</span><input id="pid" type="number" min="1" value="1"></label>
         <select id="lang" hidden><option value="en">English</option><option value="zh">中文</option></select>
       </div>
@@ -342,7 +342,7 @@ function finish(aborted){
  for(const s of SNAPS)if(G.snap[s]===undefined&&!aborted)G.snap[s]=G.score;
  const a=G.alertT,A=G.alert,cnt=(arr,f)=>arr.filter(f).length,[snd,level]=COND[G.code],sn=k=>G.snap[k]??'';
  const after=a===null?[]:G.match.filter(x=>x>=a),rt=(x,y)=>x===''||y===''?'':+((x-y)/30).toFixed(3);
- G.rec={experimenter:P.exp,language:$('#lang').value,participant:P.p,order:P.order.join(''),order_mode:S.orderMode,round:P.round,condition:G.code,sound:snd,level,interval_s:A?A.iv:'',pause_s:A?A.gap:'',beep_len_s:A&&snd==='beep'?A.L:'',beep_inner_gap_s:A&&snd==='beep'?A.IG:'',beep_hz:A&&snd==='beep'?A.HZ:'',
+ G.rec={participant_code:P.exp,language:$('#lang').value,participant:P.p,order:P.order.join(''),order_mode:S.orderMode,round:P.round,condition:G.code,sound:snd,level,interval_s:A?A.iv:'',pause_s:A?A.gap:'',beep_len_s:A&&snd==='beep'?A.L:'',beep_inner_gap_s:A&&snd==='beep'?A.IG:'',beep_hz:A&&snd==='beep'?A.HZ:'',
   alert_plays:A?A.reps:'',volume:A?A.vol:'',voice_speed:A&&snd==='voice'?A.speed:'',voice_pitch:A&&snd==='voice'?A.pitch:'',
   score:G.score,S30:sn(30),S60:sn(60),S90:sn(90),S120:sn(120),pre_rate:rt(sn(60),sn(30)),post_rate:rt(sn(90),sn(60)),
   pairs_cleared:G.match.length,boards_cleared:G.boards,
@@ -379,17 +379,17 @@ function prefScreen(){show('pref');pPick=null;$('#oq1').value='';$('#oq2').value
 $('#plist').addEventListener('click',e=>{const pl=e.target.closest('[data-play]'),pk=e.target.closest('[data-pick]');
  if(pl){if(pPlay)pPlay.stop();pPlay=playAlert(pl.dataset.play);}
  if(pk){pPick=pk.dataset.pick;document.querySelectorAll('.pref').forEach(x=>x.classList.toggle('on',x.dataset.c===pPick));$('#pDone').disabled=false;}});
-$('#pDone').addEventListener('click',()=>{if(pPlay)pPlay.stop();const a1=$('#oq1').value.trim(),a2=$('#oq2').value.trim();rows.forEach(r=>{if(+r.participant===P.p&&(r.experimenter||'')===(P.exp||'')){r.preferred_alert=pPick;r.q1_differences_noticed=a1;r.q2_effect_on_play=a2}});sv('bv.rows',rows);dataStat();cloudPush(rows.filter(r=>+r.participant===P.p&&(r.experimenter||'')===(P.exp||'')));show('done');});
+$('#pDone').addEventListener('click',()=>{if(pPlay)pPlay.stop();const a1=$('#oq1').value.trim(),a2=$('#oq2').value.trim();rows.forEach(r=>{if(+r.participant===P.p&&(r.participant_code||'')===(P.exp||'')){r.preferred_alert=pPick;r.q1_differences_noticed=a1;r.q2_effect_on_play=a2}});sv('bv.rows',rows);dataStat();cloudPush(rows.filter(r=>+r.participant===P.p&&(r.participant_code||'')===(P.exp||'')));show('done');});
 $('#back').addEventListener('click',()=>{pidEl.value=P.p+1;showOrder();show('setup');});
 $('#bPractice').addEventListener('click',()=>{ensureAC();startSession(true)});
 $('#bSkip').addEventListener('click',()=>{ensureAC();startSession(false)});
 
 /* ---------- data export ---------- */
-const FIRST=['experimenter','participant','round','condition','sound','level','heard_alert','urgency','annoyance','perceived_speed','perceived_loudness','stress','fatigue','preferred_alert','q1_differences_noticed','q2_effect_on_play','score','S30','S60','S90','S120','pre_rate','post_rate'];
+const FIRST=['participant_code','participant','round','condition','sound','level','heard_alert','urgency','annoyance','perceived_speed','perceived_loudness','stress','fatigue','preferred_alert','q1_differences_noticed','q2_effect_on_play','score','S30','S60','S90','S120','pre_rate','post_rate'];
 function csv(){if(!rows.length)return'';const k=FIRST.filter(x=>rows.some(r=>x in r));rows.forEach(r=>Object.keys(r).forEach(x=>{if(!k.includes(x))k.push(x)}));const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  return [k.join(','),...rows.map(r=>k.map(x=>q(r[x])).join(','))].join('\n');}
-function dataStat(){const ps=new Set(rows.map(r=>(r.experimenter||'')+'#'+r.participant)),ex=new Set(rows.map(r=>r.experimenter||'(no name)'));
- const exs=esc([...ex].join(', ')||'none');$('#dstat').innerHTML=T(`${rows.length} rounds saved from ${ps.size} participant(s), experimenter(s): ${exs}.`,`已儲存 ${rows.length} 回合，來自 ${ps.size} 位受試者；實驗人員：${exs}。`);}
+function dataStat(){const ps=new Set(rows.map(r=>(r.participant_code||'')+'#'+r.participant)),ex=new Set(rows.map(r=>r.participant_code||'(no code)'));
+ const exs=esc([...ex].join(', ')||'none');$('#dstat').innerHTML=T(`${rows.length} rounds saved from ${ps.size} participant(s), codes: ${exs}.`,`已儲存 ${rows.length} 回合，來自 ${ps.size} 位受試者；代號：${exs}。`);}
 $('#exp').value=ld('bv.exp','');$('#exp').addEventListener('change',()=>sv('bv.exp',EXP()));
 function parseCSV(t){t=t.replace(/^\ufeff/,'');const out=[];let row=[],f='',q=false;
  for(let i=0;i<t.length;i++){const c=t[i];
@@ -397,14 +397,14 @@ function parseCSV(t){t=t.replace(/^\ufeff/,'');const out=[];let row=[],f='',q=fa
   else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))out.push(row);row=[]}else f+=c;}
  row.push(f);if(row.some(x=>x!==''))out.push(row);return out;}
 $('#merge').addEventListener('change',async e=>{let added=0,skipped=0;
- const key=r=>[r.experimenter,r.participant,r.round,r.timestamp].join('|'),have=new Set(rows.map(key));
+ const key=r=>[r.participant_code,r.participant,r.round,r.timestamp].join('|'),have=new Set(rows.map(key));
  for(const f of e.target.files){const t=parseCSV(await f.text());if(t.length<2)continue;const h=t[0];
   for(const line of t.slice(1)){const r={};h.forEach((k,i)=>r[k]=line[i]??'');if(have.has(key(r))){skipped++;continue}have.add(key(r));rows.push(r);added++;}}
  sv('bv.rows',rows);dataStat();$('#mstat').innerHTML=T(`Added ${added} rounds${skipped?`, skipped ${skipped} already here`:''}.`,`已新增 ${added} 回合${skipped?`，略過 ${skipped} 筆重複資料`:''}。`);e.target.value='';});
 dataStat();
 /* ---------- cloud sync：Google 試算表（Apps Script 網頁應用程式） ---------- */
 const CLOUD_URL='__CLOUD_URL__';
-const rid=r=>[r.experimenter||'',r.participant,r.round,r.timestamp].join('|');
+const rid=r=>[r.participant_code||'',r.participant,r.round,r.timestamp].join('|');
 let cq=ld('bv.cloudq',[]),cBusy=false,cErr=false,cOk=ld('bv.cloudok',0);
 function cloudStat(){const el=$('#cstat');if(!CLOUD_URL||CLOUD_URL.startsWith('__')){el.innerHTML=T('Cloud upload is not set up yet.','尚未設定雲端上傳。');return}
  el.innerHTML=cq.length?T(`☁ ${cq.length} round(s) waiting to upload${cErr?' (offline, will retry)':'…'}`,`☁ 有 ${cq.length} 回合等待上傳${cErr?'（連線失敗，稍後自動重試）':'…'}`)
