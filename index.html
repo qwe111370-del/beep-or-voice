@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beep or voice matching game</title>
+<meta name="claude:search" content="A fruit tile matching game (Onet / connect-two style) with a two-minute countdown, built as a human-factors experiment. The experimenter enters a participant number, the page plays six counterbalanced rounds, each with one sound alert (beep or spoken voice, slow, medium or fast repeats) at one minute left, collects 1–7 ratings and exports results as CSV. Cream tiles on a dark plum board with a yellow time bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade housing, clinical data panel.
+   IDEA: a fruit-stall puzzle cabinet with a lab clipboard beside it.
+   PICTURE: the tile board itself, large, with the yellow time bar.
+   COLOUR and TYPE: plum ground, cream tiles, tomato accent, timer yellow; Baloo 2 + Nunito.
+   LAYOUT: one screen at a time: setup, game, rating, preference. */
+:root{color-scheme:dark;--bg:#211a27;--pan:#2e2536;--line:#463a50;--ink:#f6efe6;--mute:#bfb2c6;--tile:#fff8e7;--tsh:#d9c9a8;--acc:#e8452c;--yel:#ffc62b;--ok:#5cc98b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:28px}h3{font-size:19px}
+button,input,select{font:inherit}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+.zh{display:none}.l-zh .en{display:none}.l-zh .zh{display:inline}
+.l-both .zh{display:block;font-size:max(13px,.9em);font-weight:inherit;color:var(--mute);margin-top:2px}.l-both button .zh{display:inline;margin:0 0 0 .4em;color:inherit;opacity:.8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#setup{max-width:1100px;margin:auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f input,label.f select{min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:14px}
+.chip b{color:var(--yel)}
+table.m{border-collapse:collapse;width:100%;font-size:14px}table.m td,table.m th{border:1px solid var(--line);padding:6px;text-align:center}
+.note{font-size:14px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:800;min-height:32px}
+textarea{width:100%;height:140px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px/1.4 monospace}
+</style>
+<section id="setup">
+  <div class="lt" role="group" aria-label="Language" style="float:right"><button data-lang="en">English</button><button data-lang="zh">中文</button></div>
+  <h1><span class="en">Beep or voice? Matching game</span><span class="zh">嗶聲還是語音？配對遊戲</span></h1>
+  <p class="note"><span class="en">Experimenter screen. Participants never see condition names: they only see "Round 1 of 6".</span><span class="zh">實驗人員畫面。受試者不會看到條件名稱，只會看到「第 1 回合（共 6 回合）」。</span></p>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="en">1 · Participant</span><span class="zh">1 · 受試者</span></h3>
+      <div class="fields">
+        <label class="f"><span class="en">Experimenter name</span><span class="zh">實驗人員姓名</span><input id="exp" type="text" placeholder="e.g. Ploy"></label>
+        <label class="f"><span class="en">Participant no. (1–18)</span><span class="zh">受試者編號（1–18）</span><input id="pid" type="number" min="1" value="1"></label>
+        <select id="lang" hidden><option value="en">English</option><option value="zh">中文</option></select>
+      </div>
+      <p style="margin:12px 0 4px"><span class="en">Condition order</span><span class="zh">條件順序</span> (<span id="otitle"></span>):</p>
+      <div class="chips" id="ochips"></div>
+      <button class="btn ghost" id="reroll" style="min-height:36px;padding:4px 12px;font-size:14px"><span class="en">Shuffle again</span><span class="zh">重新隨機</span></button>
+      <table class="m" aria-label="Condition codes"><tr><th><span class="en">Beep-beep (same volume)</span><span class="zh">嗶嗶（音量相同）</span></th><td>A <span class="en">slow, 2 s pause</span><span class="zh">慢，停頓 2 秒</span></td><td>B <span class="en">medium, 1 s pause</span><span class="zh">中，停頓 1 秒</span></td><td>C <span class="en">fast, 0.25 s pause</span><span class="zh">快，停頓 0.25 秒</span></td></tr><tr><th><span class="en">Voice (louder + shorter pause)</span><span class="zh">語音（越大聲，停頓越短）</span></th><td>D <span class="en">soft, slow speech</span><span class="zh">小聲，慢速</span></td><td>E <span class="en">medium, faster, higher</span><span class="zh">中等，較快，較高音</span></td><td>F <span class="en">loud, very fast, shrill</span><span class="zh">大聲，很快，尖銳</span></td></tr></table>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="bPractice"><span class="en">Start practice round</span><span class="zh">開始練習回合</span></button>
+        <button class="btn ghost" id="bSkip"><span class="en">Skip practice → Round 1</span><span class="zh">跳過練習 → 第 1 回合</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="en">2 · Sounds (check volume with headphones)</span><span class="zh">2 · 聲音（請戴耳機確認音量）</span></h3>
+      <div class="row" id="tests"></div>
+      <label class="f" style="margin-top:12px"><span class="en">Speech voice (used when no clip is uploaded)</span><span class="zh">語音聲音（未上傳錄音檔時使用）</span><select id="vsel"></select></label>
+      <p class="note" style="margin:10px 0 4px"><span class="en">Voice clip:</span><span class="zh">語音檔：</span> <span id="vstat"><span class="en">none uploaded — browser speech used as a fallback</span><span class="zh">未上傳，使用瀏覽器語音</span></span></p>
+      <label class="f"><span class="en">Upload a recording of "One minute left" (mp3 / wav, short)</span><span class="zh">上傳「One minute left」錄音檔（mp3 / wav，短）</span><input id="vfile" type="file" accept="audio/*"></label>
+      <p class="note"><span class="en">A recorded clip sounds the same on every computer; browser speech varies. Every alert plays from second 60 to 70 of the game (60 to 50 s left). Beep: a double beep (beep-beep), then a pause, then repeat, same volume. A slow: long 0.3 s beeps, 0.25 s apart, 2 s pause. B medium: 0.15 s beeps, 0.12 s apart, 1 s pause. C fast: short 0.07 s beeps, 0.05 s apart, 0.25 s pause. Voice: says the phrase, pauses, then repeats: D soft, slow speech (0.75×), normal pitch, 1 s pause; E medium, faster (1.4×), higher and tenser pitch, 0.5 s pause; F loud, very fast (2×), high shrill pitch, 0.25 s pause; volumes 10% / 50% / 100% of max (−20 / −6 / 0 dB). Set the laptop volume so that F is loud but comfortable. Beep volume is 0.3; fine-tune it by ear in Settings.</span><span class="zh">錄音檔在每台電腦上聽起來都一樣；瀏覽器語音會因電腦而異。所有提示都在遊戲第 60 到 70 秒播放（剩下 60 到 50 秒）。嗶聲：「嗶嗶」兩聲後停頓再重複，音量相同。A 慢：每聲 0.3 秒，間隔 0.25 秒，停頓 2 秒。B 中：每聲 0.15 秒，間隔 0.12 秒，停頓 1 秒。C 快：每聲 0.07 秒，間隔 0.05 秒，停頓 0.25 秒。語音：說完一句後停頓再重複：D 小聲、慢速（0.75 倍）、正常音調、停頓 1 秒；E 中等、較快（1.4 倍）、音調較高、停頓 0.5 秒；F 大聲、很快（2 倍）、尖銳高音、停頓 0.25 秒；音量為最大值的 10% / 50% / 100%（−20 / −6 / 0 dB）。請調整筆電音量，讓 F 夠大聲但不刺耳。嗶聲音量為 0.3，可在設定中依聽感微調。</span></p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <details><summary><span class="en">Settings</span><span class="zh">設定</span></summary>
+      <div class="fields" id="sets" style="margin-top:10px"></div>
+      <p class="note"><span class="en">Each round uses the same board for every participant (seed + round number), so boards are comparable. When a board is cleared a new one appears, so play always lasts the full 2 minutes. Scores at 30, 60, 90 and 120 s are saved automatically.</span><span class="zh">每位受試者在同一回合使用相同的盤面（種子 + 回合數），方便比較。清空盤面後會出現新盤面，因此每回合都會玩滿 2 分鐘。第 30、60、90、120 秒的分數會自動儲存。</span></p>
+    </details>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3><span class="en">3 · Data</span><span class="zh">3 · 資料</span></h3>
+    <p id="dstat" class="note"></p>
+    <p id="cstat" class="note"></p>
+    <div class="row"><button class="btn" id="bDl" hidden><span class="en">Download CSV (opens in Excel)</span><span class="zh">下載 CSV（可用 Excel 開啟）</span></button><button class="btn ghost" id="bCopy"><span class="en">Copy (paste into Excel)</span><span class="zh">複製（貼到 Excel）</span></button><button class="btn ghost" id="bShow"><span class="en">Show CSV</span><span class="zh">顯示 CSV</span></button><button class="btn ghost" id="bClear"><span class="en">Clear all data</span><span class="zh">清除所有資料</span></button></div>
+    <textarea id="csvBox" hidden readonly aria-label="CSV data"></textarea>
+    <label class="f" style="margin-top:14px"><span class="en">Merge CSV files from friends (you can pick several at once)</span><span class="zh">合併其他實驗人員的 CSV 檔（可一次選多個）</span><input id="merge" type="file" accept=".csv,text/csv" multiple></label>
+    <p class="note" id="mstat"></p>
+    <p class="note"><span class="en">Each finished round is saved in this browser and uploaded automatically to the research team's cloud spreadsheet. If the internet drops, rounds wait here and upload when the connection returns. The CSV buttons still work as a local backup.</span><span class="zh">每完成一回合，資料會存在這個瀏覽器，並自動上傳到研究團隊的雲端試算表。斷線時資料會先留在這裡，連線恢復後自動補傳。下方 CSV 按鈕仍可當作本機備份。</span></p>
+  </div>
+</section>
+
+<style>
+#game{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:10px max(2vw,10px)}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hud .tag{font-family:"Baloo 2";font-size:22px;font-weight:800}
+.hud .sc{background:var(--acc);border-radius:10px;padding:2px 12px;font-weight:800;font-size:18px}
+.tbar{flex:1 1 200px;height:20px;background:#3a3043;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.tbar i{display:block;height:100%;width:100%;background:var(--yel);transform-origin:left;border-radius:8px}
+.tnum{font:800 22px "Baloo 2";min-width:62px;text-align:right;white-space:nowrap}
+#end{margin-left:auto;font-size:13px;min-height:36px;padding:4px 10px}
+/* language toggle */
+.lt{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:16px}.lt button{min-height:40px;padding:4px 18px;border:0;background:transparent;color:var(--ink);font-weight:800;cursor:pointer}.lt button.on{background:var(--yel);color:#211a27}
+/* rating + preference forms: always both languages */
+#rate .en,#pref .en,#done .en{display:inline}#rate .zh,#pref .zh,#done .zh{display:block;font-size:max(13px,.9em);font-weight:inherit;color:var(--mute);margin-top:2px}#rate button .zh,#pref button .zh,#pref .btn .zh{display:inline;margin:0 0 0 .4em;color:inherit;opacity:.8}
+#wrap{flex:1;display:grid;place-items:center;position:relative;min-height:0}
+#board{position:relative;display:grid;grid-template-columns:repeat(var(--C),var(--cs));grid-auto-rows:var(--cs)}
+.cell{position:relative}
+.tile{position:absolute;inset:2px;border:0;border-radius:10%;background:var(--tile);box-shadow:inset 0 -4px 0 var(--tsh);font-size:calc(var(--cs)*.56);line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .08s}
+.tile.sel{background:#ffe27a;box-shadow:inset 0 -4px 0 #d9a92a,0 0 0 3px var(--yel);transform:translateY(-2px)}
+.tile.bad{background:#ffb4a6;animation:sh .25s}
+.tile.gone{visibility:hidden}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#path{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(33,26,39,.88);z-index:5;text-align:center;padding:20px}
+.ov .box{max-width:520px}
+</style>
+<section id="game" hidden>
+  <div class="hud">
+    <span class="tag" id="gTag">Round 1 of 6</span><span class="sc" id="gScore">0</span>
+    <div class="tbar" id="tbar"><i id="tfill"></i></div><span class="tnum" id="tnum">2:00</span>
+    <button class="btn ghost" id="end">End round</button>
+  </div>
+  <div id="wrap"><div id="board"></div><svg id="path"></svg>
+    <div class="ov" id="ready"><div class="box"><div class="lt" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="zh">中文</button></div><h2 id="rTitle">Round 1 of 6</h2>
+      <p><span class="en">Click two matching pictures that can be joined by a line with <b>no more than two turns</b> and nothing in the way. The line may run around the edge of the board. Score as many points as you can in 2 minutes. A new board appears if you clear one.</span><span class="zh">點選兩張相同的圖案，兩者之間須能以<b>不超過兩個轉彎</b>的線連接，且路徑上沒有阻擋。連線可以繞過盤面外圍。請在 2 分鐘內盡量取得最高分。清空盤面後會出現新的盤面。</span></p>
+      <div id="hear" class="row" style="justify-content:center;margin:0 0 14px" hidden><span class="note" style="width:100%"><span class="en">In the real rounds you will hear one of these alerts when <b>one minute is left</b>:</span><span class="zh">正式回合中，剩下一分鐘時會播放以下其中一種提示音：</span></span><button class="btn ghost" data-h="B">▶ <span class="en">Hear beep alert</span><span class="zh">聽嗶聲提示</span></button><button class="btn ghost" data-h="E">▶ <span class="en">Hear voice alert</span><span class="zh">聽語音提示</span></button></div>
+      <button class="btn" id="go"><span class="en">Start</span><span class="zh">開始</span></button></div></div>
+  </div>
+</section>
+
+<style>
+.page{max-width:760px;margin:auto;padding:clamp(24px,5vw,56px) 18px}
+.scale{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 2px}
+.scale button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--pan);color:var(--ink);font-weight:800;font-size:18px;cursor:pointer}
+.scale button.on{background:var(--yel);color:#211a27;border-color:var(--yel)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:18px}
+.prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0}
+.pref{background:var(--pan);border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.pref.on{border-color:var(--yel)}
+.oq{display:block;margin:22px 0 8px;line-height:1.4}
+.oqt{width:100%;min-height:110px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--pan);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;resize:vertical;margin-bottom:6px}
+#pDone{margin-top:18px}
+</style>
+<section id="rate" hidden><div class="page">
+  <h2 id="rH">How was that round?</h2><p class="note" id="rNote"></p>
+  <div id="qs"></div>
+  <button class="btn" id="rNext" disabled><span class="en">Next</span><span class="zh">下一步</span></button>
+</div></section>
+
+<section id="pref" hidden><div class="page">
+  <h2><span class="en">Which alert did you prefer?</span><span class="zh">你比較喜歡哪一種提示音？</span></h2>
+  <p class="note"><span class="en">You can replay each one. Pick the alert you would most like to hear in a real countdown.</span><span class="zh">每個提示音都可以重新播放。請選出在真實倒數計時中你最想聽到的提示音。</span></p>
+  <div class="prefs" id="plist"></div>
+  <label class="oq" for="oq1"><b><span class="en">1. What differences did you notice between the beep and voice alerts, and between slower and faster repetition?</span><span class="zh">1. 你注意到嗶聲和語音提示之間，以及重複速度較慢和較快之間有什麼差異？</span></b></label>
+  <textarea id="oq1" class="oqt" rows="4" placeholder="Type your answer here / 請在此輸入你的想法"></textarea>
+  <label class="oq" for="oq2"><b><span class="en">2. How did the sound alerts affect the way you played the game, if at all?</span><span class="zh">2. 提示音如何影響你玩遊戲的方式（如果有的話）？</span></b></label>
+  <textarea id="oq2" class="oqt" rows="4" placeholder="Type your answer here / 請在此輸入你的想法"></textarea>
+  <button class="btn" id="pDone" disabled><span class="en">Finish</span><span class="zh">完成</span></button>
+</div></section>
+
+<section id="done" hidden><div class="page" style="text-align:center">
+  <h2><span class="en">Thank you!</span><span class="zh">謝謝！</span></h2><p><span class="en">All rounds are finished. Please let the experimenter know.</span><span class="zh">所有回合已完成，請通知實驗人員。</span></p>
+  <button class="btn ghost" id="back">Experimenter: back to setup</button>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const EMO=['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🍋','🍉','🥑','🍐','🥕','🌽','🍔','🌭','🍟','🧁','🍩','🍄'];
+const COND={A:['beep','slow'],B:['beep','medium'],C:['beep','fast'],D:['voice','soft'],E:['voice','medium'],F:['voice','loud']};
+const CODES='ABCDEF';
+const WILL=[0,1,5,2,4,3];
+const orderRow=p=>((p-1)%6+6)%6;
+const williams=p=>WILL.map(x=>CODES[(x+orderRow(p))%6]);
+const randOrder=()=>{const a=[...CODES];for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let curOrder=null;
+const orderFor=p=>S.orderMode==='williams'?williams(p):(curOrder||(curOrder=randOrder()));
+const DEF={dur:120,alertAt:60,win:10,slow:2,medium:1,fast:0.25,lenSlow:0.3,lenMed:0.15,lenFast:0.07,inSlow:0.25,inMed:0.12,inFast:0.05,hzSlow:1000,hzMed:1000,hzFast:1000,gapSoft:1,gapMed:0.5,gapLoud:0.25,rateSoft:0.75,rateMed:1.4,rateLoud:2,pitchSoft:1,pitchMed:1.5,pitchLoud:2,voiceBase:1,soft:10,mid:50,loud:100,rows:8,cols:12,types:20,freq:1000,beepLen:0.15,vol:0.3,voiceName:'',practice:60,timer:'bar',orderMode:'random',seed:2026,voiceText:'One minute left'};
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const T=(e,z)=>`<span class="en">${e}</span><span class="zh">${z}</span>`;
+const ZL={beep:'嗶聲',voice:'語音',slow:'慢',medium:'中',fast:'快',soft:'小聲',loud:'大聲'};
+const condT=c=>T(`${COND[c][0]} ${COND[c][1]}`,`${ZL[COND[c][0]]} ${ZL[COND[c][1]]}`);
+const esc=v=>String(v).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const S=Object.assign({},DEF,ld('bv.settings7',{}));
+let rows=ld('bv.rows',[]);
+if(!S.beepV3){if(S.slow===1)S.slow=3;if(S.medium===0.5)S.medium=1;S.beepV3=1;sv('bv.settings7',S);}
+if(!S.pitchV6){S.pitchMed=1.5;S.pitchLoud=2;S.pitchV6=1;sv('bv.settings7',S);}
+if(!S.voiceV5){S.soft=10;S.mid=50;S.loud=100;S.rateSoft=0.75;S.rateMed=1.4;S.rateLoud=2;S.voiceV5=1;sv('bv.settings7',S);}
+if(!S.beepV4){if(S.slow===3)S.slow=2;S.beepV4=1;sv('bv.settings7',S);}
+const EXP=()=>($('#exp').value||'').trim();
+const setLang=v=>{document.body.classList.remove('l-en','l-zh','l-both');document.body.classList.add('l-'+v);$('#lang').value=v;document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===v));sv('bv.lang',v)};
+{const l0=ld('bv.lang','en');setLang(l0==='zh'?'zh':'en');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});$('#lang').addEventListener('change',e=>setLang(e.target.value));
+
+
+/* ---------- settings ---------- */
+const SET=[['dur','Game length (s)'],['alertAt','Alert starts at time left (s)'],['win','Alert window (s)'],['slow','Beep slow: pause after beep-beep (s)'],['medium','Beep medium: pause (s)'],['fast','Beep fast: pause (s)'],['lenSlow','Beep slow: each beep (s)'],['inSlow','Beep slow: gap inside beep-beep (s)'],['hzSlow','Beep slow: pitch (Hz)'],['lenMed','Beep medium: each beep (s)'],['inMed','Beep medium: gap inside (s)'],['hzMed','Beep medium: pitch (Hz)'],['lenFast','Beep fast: each beep (s)'],['inFast','Beep fast: gap inside (s)'],['hzFast','Beep fast: pitch (Hz)'],['gapSoft','Voice soft: pause after phrase (s)'],['gapMed','Voice medium: pause (s)'],['gapLoud','Voice loud: pause (s)'],['rateSoft','Voice soft: speaking speed (1 = normal)'],['rateMed','Voice medium: speaking speed'],['rateLoud','Voice loud: speaking speed'],['pitchSoft','Voice soft: pitch (0–2, 1 = normal)'],['pitchMed','Voice medium: pitch'],['pitchLoud','Voice loud: pitch'],['vol','Beep volume (0–1)'],['voiceBase','Voice max level (0–1)'],['soft','Voice soft (% of max)'],['mid','Voice medium (% of max)'],['loud','Voice loud (% of max)'],['rows','Board rows'],['cols','Board columns'],['types','Picture types (≤20)'],['practice','Practice length (s)'],['seed','Board seed'],['voiceText','Fallback speech text'],['timer','On-screen clock'],['orderMode','Condition order']];
+const ZS={"dur": "遊戲時間（秒）", "alertAt": "剩餘幾秒時開始提示", "win": "提示持續時間（秒）", "slow": "嗶聲慢：嗶嗶後停頓（秒）", "medium": "嗶聲中：停頓（秒）", "fast": "嗶聲快：停頓（秒）", "pairGap": "嗶嗶兩聲間隔（秒）", "gapSoft": "語音小聲：句後停頓（秒）", "gapMed": "語音中等：停頓（秒）", "gapLoud": "語音大聲：停頓（秒）", "rateSoft": "語音小聲：語速（1 = 正常）", "rateMed": "語音中等：語速", "rateLoud": "語音大聲：語速", "pitchSoft": "語音小聲：音調（0–2，1 = 正常）", "pitchMed": "語音中等：音調", "pitchLoud": "語音大聲：音調", "lenSlow": "嗶聲慢：每聲長度（秒）", "inSlow": "嗶聲慢：嗶嗶間隔（秒）", "hzSlow": "嗶聲慢：音高（Hz）", "lenMed": "嗶聲中：每聲長度（秒）", "inMed": "嗶聲中：嗶嗶間隔（秒）", "hzMed": "嗶聲中：音高（Hz）", "lenFast": "嗶聲快：每聲長度（秒）", "inFast": "嗶聲快：嗶嗶間隔（秒）", "hzFast": "嗶聲快：音高（Hz）", "vol": "嗶聲音量（0–1）", "voiceBase": "語音最大音量（0–1）", "soft": "語音小聲（最大音量的 %）", "mid": "語音中等（%）", "loud": "語音大聲（%）", "rows": "盤面列數", "cols": "盤面行數", "types": "圖案種類（≤20）", "practice": "練習時間（秒）", "seed": "盤面種子", "voiceText": "備用語音文字", "timer": "畫面計時", "orderMode": "條件順序"};
+const SEL={timer:[['none','Hidden / 隱藏'],['bar','Bar only / 只顯示進度條'],['both','Bar + numbers / 進度條＋數字']],orderMode:[['random','Random per participant / 每位受試者隨機'],['williams','Williams Latin square / Williams 拉丁方格']]};
+$('#sets').innerHTML=SET.map(([k,l])=>SEL[k]
+ ?`<label class="f">${T(l,ZS[k]||l)}<select data-k="${k}">${SEL[k].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`
+ :`<label class="f">${T(l,ZS[k]||l)}<input data-k="${k}" ${k==='voiceText'?'type="text"':'type="number" step="any"'}></label>`).join('');
+for(const el of document.querySelectorAll('[data-k]')){el.value=S[el.dataset.k];
+ el.addEventListener('change',()=>{const k=el.dataset.k;S[k]=(SEL[k]||k==='voiceText')?el.value:(parseFloat(el.value)||DEF[k]);if(k==='orderMode')showOrder();
+  S.types=Math.min(20,Math.max(2,Math.round(S.types)));sv('bv.settings7',S);});}
+
+/* ---------- participant + order ---------- */
+const pidEl=$('#pid');
+function showOrder(){const p=Math.max(1,parseInt(pidEl.value)||1),w=S.orderMode==='williams';
+ $('#otitle').innerHTML=w?T(`Williams Latin square, row ${orderRow(p)+1}`,`Williams 拉丁方格，第 ${orderRow(p)+1} 列`):T('random order for this participant','此受試者的隨機順序');$('#reroll').hidden=w;
+ $('#ochips').innerHTML=orderFor(p).map((c,i)=>`<span class="chip">R${i+1} <b>${c}</b> ${condT(c)}</span>`).join('');}
+pidEl.addEventListener('input',()=>{curOrder=null;showOrder()});
+$('#reroll').addEventListener('click',()=>{curOrder=null;showOrder()});
+const lastP0=0;const lastP=rows.reduce((m,r)=>Math.max(m,+r.participant||0),0);pidEl.value=lastP+1;showOrder();
+
+/* ---------- audio ---------- */
+let ac=null;
+const ensureAC=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+const va=new Audio();va.preload='auto';let voiceDur=null,hasVoice=false;
+va.addEventListener('loadedmetadata',()=>{voiceDur=va.duration;$('#vstat').innerHTML=T(`recorded clip loaded (${voiceDur.toFixed(2)} s)`,`已載入錄音檔（${voiceDur.toFixed(2)} 秒）`)});
+function setVoice(url,save){va.src=url;hasVoice=true;if(save&&!sv('bv.voice',url))$('#vstat').innerHTML+=T(' (too large to remember — re-upload next time)','（檔案太大無法記住，下次請重新上傳）');}
+const stored=ld('bv.voice',null);if(stored)setVoice(stored,false);
+$('#vfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setVoice(r.result,true);r.readAsDataURL(f);});
+
+function playAlert(code){
+ ensureAC();const [snd,lvl]=COND[code];const span=S.win;
+ if(snd==='beep'){const K={slow:'Slow',medium:'Med',fast:'Fast'}[lvl],gap=S[lvl],L=S['len'+K],IG=S['in'+K],HZ=S['hz'+K],unit=2*L+IG,iv=+(unit+gap).toFixed(3),n=Math.floor((S.win-unit)/iv+1e-6)+1;
+  if(!ac)return{stop(){},reps:n,iv,gap,L,IG,HZ,vol:S.vol,span};
+  const t0=ac.currentTime+0.03,os=[];
+  for(let k=0;k<n*2;k++){const o=ac.createOscillator(),g=ac.createGain(),t=t0+Math.floor(k/2)*iv+(k%2)*(L+IG);
+   o.type='sine';o.frequency.value=HZ;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(S.vol,t+0.005);
+   g.gain.setValueAtTime(S.vol,t+Math.max(0.006,L-0.01));g.gain.linearRampToValueAtTime(0,t+L);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+L+0.02);os.push(o);}
+  return{stop(){os.forEach(o=>{try{o.stop()}catch(e){}})},reps:n,iv,gap,L,IG,HZ,vol:S.vol,span};
+ }
+ const gap=S[{soft:'gapSoft',medium:'gapMed',loud:'gapLoud'}[lvl]],v=Math.min(1,S.voiceBase*S[lvl==='medium'?'mid':lvl]/100),sp=S[{soft:'rateSoft',medium:'rateMed',loud:'rateLoud'}[lvl]],pi=Math.min(2,Math.max(0,S[{soft:'pitchSoft',medium:'pitchMed',loud:'pitchLoud'}[lvl]]));
+ const st={stopped:false,tm:null,wd:null,count:0},t0=performance.now();
+ const next=()=>{if(st.stopped||(performance.now()-t0)/1000>=S.win-0.05)return;st.count++;let done=false;
+  const fin=()=>{if(done)return;done=true;clearTimeout(st.wd);if(!st.stopped)st.tm=setTimeout(next,gap*1000)};
+  st.wd=setTimeout(fin,8000);
+  if(hasVoice){try{va.pause();va.currentTime=0;va.preservesPitch=!(pi>1.05);va.playbackRate=Math.min(4,Math.max(0.5,sp));va.volume=v;va.onended=fin;va.play().catch(fin)}catch(e){fin()}}
+  else if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(S.voiceText);u.lang='en-US';const vv=pickVoice();if(vv){u.voice=vv;u.lang=vv.lang}u.volume=v;u.rate=sp;u.pitch=pi;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);}
+  else fin();};
+ next();
+ return{stop(){st.stopped=true;clearTimeout(st.tm);clearTimeout(st.wd);try{va.onended=null;va.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}},get reps(){return st.count},iv:'',gap,vol:+v.toFixed(2),span,speed:sp,pitch:pi};
+}
+const FEM=/female|woman|samantha|zira|aria|jenny|karen|victoria|susan|serena|moira|tessa|fiona|allison|ava|kate|libby|sonia|natasha|hazel|google us english|google uk english female/i;
+const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
+function pickVoice(){const L=enVoices();return L.find(v=>v.name===S.voiceName)||L.find(v=>FEM.test(v.name))||null;}
+function fillVoices(){const L=enVoices(),sel=$('#vsel'),cur=pickVoice();
+ sel.innerHTML=L.length?L.map(v=>`<option${FEM.test(v.name)?'':' '}>${v.name.replace(/[<&]/g,'')}</option>`).join(''):'<option>Browser default</option>';
+ if(cur)sel.value=cur.name;}
+fillVoices();try{speechSynthesis.addEventListener('voiceschanged',fillVoices)}catch(e){}
+$('#vsel').addEventListener('change',e=>{S.voiceName=e.target.value;sv('bv.settings7',S);});
+let testing=null;
+$('#tests').innerHTML=[...CODES].map(c=>`<button class="btn ghost" data-t="${c}">▶ ${c} ${condT(c)}</button>`).join('');
+$('#tests').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(testing)testing.stop();testing=playAlert(b.dataset.t);});
+
+/* ---------- board logic ---------- */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function makeBoard(R,C,T,r){const v=[];for(let i=0;i<R*C/2;i++)v.push(i%T,i%T);shuf(v,r);
+ const g=Array.from({length:R+2},()=>Array(C+2).fill(-1));let k=0;for(let i=1;i<=R;i++)for(let j=1;j<=C;j++)g[i][j]=v[k++];return g;}
+function findPath(g,a,b){const H=g.length,W=g[0].length,best=g.map(x=>x.map(()=>9)),par={},q=[[a[0],a[1],0]],D=[[0,1],[1,0],[0,-1],[-1,0]];best[a[0]][a[1]]=0;
+ while(q.length){const [r,c,t]=q.shift();if(t>2)continue;
+  for(const [dr,dc] of D){let y=r+dr,x=c+dc;
+   while(y>=0&&y<H&&x>=0&&x<W){
+    if(y===b[0]&&x===b[1]){const p=[[y,x],[r,c]];let k=r+','+c;while(par[k]){p.push(par[k]);k=par[k].join(',')}return p.reverse();}
+    if(g[y][x]!==-1)break;
+    if(best[y][x]>t+1){best[y][x]=t+1;par[y+','+x]=[r,c];q.push([y,x,t+1])}
+    y+=dr;x+=dc;}}}
+ return null;}
+function anyMove(g){const by={};g.forEach((row,i)=>row.forEach((v,j)=>{if(v>=0)(by[v]=by[v]||[]).push([i,j])}));
+ for(const k in by){const P=by[k];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++)if(findPath(g,P[i],P[j]))return true}return false;}
+function reshuffle(g,r){const pos=[],v=[];g.forEach((row,i)=>row.forEach((x,j)=>{if(x>=0){pos.push([i,j]);v.push(x)}}));
+ for(let n=0;n<60;n++){shuf(v,r);pos.forEach(([i,j],k)=>g[i][j]=v[k]);if(anyMove(g))return;}}
+
+/* ---------- game ---------- */
+let G=null,P=null;
+const show=id=>{for(const s of ['setup','game','rate','pref','done'])$('#'+s).hidden=s!==id};
+const board=$('#board'),svg=$('#path');
+function fit(){if(!G)return;const w=$('#wrap'),R=G.g.length,C=G.g[0].length;
+ const cs=Math.max(24,Math.floor(Math.min(w.clientWidth/C,w.clientHeight/R)));board.style.setProperty('--cs',cs+'px');board.style.setProperty('--C',C);G.cs=cs;
+ svg.style.width=cs*C+'px';svg.style.height=cs*R+'px';svg.style.inset='auto';const br=board.getBoundingClientRect(),wr=w.getBoundingClientRect();
+ svg.style.left=(br.left-wr.left)+'px';svg.style.top=(br.top-wr.top)+'px';svg.setAttribute('viewBox',`0 0 ${cs*C} ${cs*R}`);}
+const fitObs=new ResizeObserver(fit);fitObs.observe($('#wrap'));
+function render(){board.innerHTML=G.g.map((row,i)=>row.map((v,j)=>`<div class="cell">${v>=0?`<button class="tile" data-r="${i}" data-c="${j}" aria-label="tile">${EMO[v]}</button>`:''}</div>`).join('')).join('');fit();}
+const tileEl=(r,c)=>board.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+
+function startSession(practice){
+ const p=Math.max(1,parseInt(pidEl.value)||1);
+ if(S.rows*S.cols%2)S.cols++;
+ P={p,exp:EXP(),order:orderFor(p),round:practice?0:1,practice};prepRound();
+}
+function newGrid(seed){const r=rng(seed),g=makeBoard(S.rows,S.cols,S.types,r);if(!anyMove(g))reshuffle(g,r);return{g,r};}
+function prepRound(){
+ const pr=P.round===0,code=pr?null:P.order[P.round-1],seed=S.seed+(pr?99:P.round),{g,r}=newGrid(seed);
+ G={g,r,code,seed,pr,dur:pr?S.practice:S.dur,sel:null,score:0,live:false,match:[],mis:[],alertT:null,alert:null,shuffles:0,boards:0,pairs:S.rows*S.cols/2,snap:{}};
+ $('#gTag').innerHTML=pr?'<span class="en">Practice</span><span class="zh">練習</span>':`<span class="en">Round ${P.round} of 6</span><span class="zh">第 ${P.round} 回合</span>`;$('#rTitle').innerHTML=pr?'<span class="en">Practice round</span><span class="zh">練習回合</span>':`<span class="en">Round ${P.round} of 6</span><span class="zh">第 ${P.round} 回合（共 6 回合）</span>`;
+ $('#hear').hidden=!pr;$('#gScore').textContent='0';$('#tfill').style.transform='scaleX(1)';
+ $('#tbar').hidden=S.timer==='none';$('#tnum').hidden=S.timer!=='both';$('#tnum').textContent=fmt(G.dur);
+ show('game');$('#ready').hidden=false;render();
+}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let hearP=null;
+$('#hear').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;if(hearP)hearP.stop();hearP=playAlert(b.dataset.h);});
+$('#go').addEventListener('click',()=>{ensureAC();if(hearP)hearP.stop();$('#ready').hidden=true;G.live=true;G.t0=performance.now();requestAnimationFrame(tick);});
+const el=()=>(performance.now()-G.t0)/1000;
+const SNAPS=[30,60,90,120];
+function tick(){if(!G||!G.live)return;const e=el(),rem=G.dur-e;
+ $('#tfill').style.transform=`scaleX(${Math.max(0,rem/G.dur)})`;$('#tnum').textContent=fmt(rem);
+ for(const t of SNAPS)if(e>=t&&G.snap[t]===undefined)G.snap[t]=G.score;
+ if(!G.pr&&G.alertT===null&&rem<=S.alertAt){G.alertT=e;G.alert=playAlert(G.code);}
+ if(rem<=0)return finish();requestAnimationFrame(tick);}
+board.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||!G||!G.live)return;pick(+b.dataset.r,+b.dataset.c,b);});
+function pick(r,c,b){const v=G.g[r][c];if(v<0)return;
+ if(!G.sel){G.sel=[r,c];b.classList.add('sel');return;}
+ const [r0,c0]=G.sel,b0=tileEl(r0,c0);
+ if(r0===r&&c0===c){b.classList.remove('sel');G.sel=null;return;}
+ if(G.g[r0][c0]===v){const p=findPath(G.g,[r0,c0],[r,c]);if(p){
+  G.g[r0][c0]=G.g[r][c]=-1;b0.classList.add('gone');b.classList.add('gone');b0.classList.remove('sel');G.sel=null;
+  G.score+=10;$('#gScore').textContent=G.score;G.match.push(el());drawPath(p);
+  if(G.g.every(row=>row.every(x=>x<0))){G.boards++;const n=newGrid(G.seed+1000*G.boards);G.g=n.g;G.r=n.r;setTimeout(render,280);return;}
+  if(!anyMove(G.g)){reshuffle(G.g,G.r);G.shuffles++;render();}
+  return;}}
+ G.mis.push(el());b0.classList.remove('sel');for(const x of [b0,b]){x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),350);}
+ G.sel=[r,c];b.classList.add('sel');}
+function drawPath(p){const cs=G.cs,pts=p.map(([y,x])=>`${(x+.5)*cs},${(y+.5)*cs}`).join(' ');
+ svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="#ffc62b" stroke-width="${Math.max(3,cs/9)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ clearTimeout(G.pt);G.pt=setTimeout(()=>svg.innerHTML='',260);}
+let endArm=0;
+$('#end').addEventListener('click',()=>{if(!G||!G.live)return;const b=$('#end');
+ if(Date.now()-endArm<3000){finish(true);b.textContent='End round';return}endArm=Date.now();b.textContent='Click again to end';setTimeout(()=>b.textContent='End round',3000);});
+
+function finish(aborted){
+ G.live=false;svg.innerHTML='';const t=Math.min(el(),G.dur);
+ if(G.alert)G.alert.stop();if(hearP)hearP.stop();
+ if(G.pr){P.round=1;prepRound();return;}
+ for(const s of SNAPS)if(G.snap[s]===undefined&&!aborted)G.snap[s]=G.score;
+ const a=G.alertT,A=G.alert,cnt=(arr,f)=>arr.filter(f).length,[snd,level]=COND[G.code],sn=k=>G.snap[k]??'';
+ const after=a===null?[]:G.match.filter(x=>x>=a),rt=(x,y)=>x===''||y===''?'':+((x-y)/30).toFixed(3);
+ G.rec={experimenter:P.exp,language:$('#lang').value,participant:P.p,order:P.order.join(''),order_mode:S.orderMode,round:P.round,condition:G.code,sound:snd,level,interval_s:A?A.iv:'',pause_s:A?A.gap:'',beep_len_s:A&&snd==='beep'?A.L:'',beep_inner_gap_s:A&&snd==='beep'?A.IG:'',beep_hz:A&&snd==='beep'?A.HZ:'',
+  alert_plays:A?A.reps:'',volume:A?A.vol:'',voice_speed:A&&snd==='voice'?A.speed:'',voice_pitch:A&&snd==='voice'?A.pitch:'',
+  score:G.score,S30:sn(30),S60:sn(60),S90:sn(90),S120:sn(120),pre_rate:rt(sn(60),sn(30)),post_rate:rt(sn(90),sn(60)),
+  pairs_cleared:G.match.length,boards_cleared:G.boards,
+  pairs_before_alert:a===null?G.match.length:cnt(G.match,x=>x<a),pairs_after_alert:after.length,
+  mistakes_total:G.mis.length,mistakes_before_alert:a===null?G.mis.length:cnt(G.mis,x=>x<a),
+  mistakes_after_alert:a===null?'':cnt(G.mis,x=>x>=a),mistakes_during_alert:a===null?'':cnt(G.mis,x=>x>=a&&x<a+(A?A.span:0)),
+  first_match_after_alert_s:after.length?+(after[0]-a).toFixed(2):'',alert_onset_s:a===null?'':+a.toFixed(2),
+  time_used_s:+t.toFixed(2),aborted:aborted?1:0,auto_shuffles:G.shuffles,
+  heard_alert:'',urgency:'',annoyance:'',stress:'',fatigue:'',perceived_speed:'',perceived_loudness:'',preferred_alert:'',
+  board_seed:G.seed,board:`${S.rows}x${S.cols}/${S.types}`,clock:S.timer,timestamp:new Date().toLocaleString('sv-SE')};
+ rateScreen(aborted);
+}
+
+/* ---------- ratings ---------- */
+const Q=[['heard_alert','<span class="en">Did you hear the sound alert?</span><span class="zh">你有聽到提示音嗎？</span>','',''],['urgency','<span class="en">How urgent did the sound alert feel?</span><span class="zh">提示音讓你感覺多緊迫？</span>','<span class="en">Not urgent</span><span class="zh">不緊迫</span>','<span class="en">Very urgent</span><span class="zh">非常緊迫</span>'],['annoyance','<span class="en">How annoying was the sound alert?</span><span class="zh">提示音讓你覺得多煩人？</span>','<span class="en">Not annoying</span><span class="zh">不煩人</span>','<span class="en">Very annoying</span><span class="zh">非常煩人</span>'],
+ ['perceived_speed','<span class="en">How fast did the alert repeat?</span><span class="zh">提示音重複的速度有多快？</span>','<span class="en">Very slow</span><span class="zh">非常慢</span>','<span class="en">Very fast</span><span class="zh">非常快</span>'],['perceived_loudness','<span class="en">How loud was the alert?</span><span class="zh">提示音有多大聲？</span>','<span class="en">Very soft</span><span class="zh">非常小聲</span>','<span class="en">Very loud</span><span class="zh">非常大聲</span>'],['stress','<span class="en">How stressed did you feel during this round?</span><span class="zh">這回合中你感到多大的壓力？</span>','<span class="en">Not at all</span><span class="zh">完全沒有</span>','<span class="en">Very stressed</span><span class="zh">壓力非常大</span>'],['fatigue','<span class="en">How tired do you feel now?</span><span class="zh">你現在感覺多疲累？</span>','<span class="en">Not at all</span><span class="zh">完全不累</span>','<span class="en">Very tired</span><span class="zh">非常疲累</span>']];
+function rateScreen(aborted){show('rate');
+ $('#rH').innerHTML=aborted?'<span class="en">Round ended. How was that round?</span><span class="zh">回合結束。這回合感覺如何？</span>':'<span class="en">Time is up! How was that round?</span><span class="zh">時間到！這回合感覺如何？</span>';
+ $('#rNote').innerHTML=`<span class="en">Your score: ${G.score}. For the scales, 1 = lowest, 7 = highest.</span><span class="zh">你的分數：${G.score}。評分 1 = 最低，7 = 最高。</span>`;
+ $('#qs').innerHTML=Q.map(([k,t,lo,hi])=>k==='heard_alert'
+  ?`<h3>${t}</h3><div class="scale" data-q="${k}" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px"><button data-v="1"><span class="en">Yes</span><span class="zh">有</span></button><button data-v="0"><span class="en">No</span><span class="zh">沒有</span></button></div><div class="ends"></div>`
+  :`<h3>${t}</h3><div class="scale" data-q="${k}">${[1,2,3,4,5,6,7].map(n=>`<button data-v="${n}">${n}</button>`).join('')}</div><div class="ends"><span>${lo}</span><span>${hi}</span></div>`).join('');
+ $('#rNext').disabled=true;
+ $('#qs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const s=b.parentNode;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  G.rec[s.dataset.q]=+b.dataset.v;$('#rNext').disabled=!Q.every(q=>G.rec[q[0]]!=='');};
+ scrollTo(0,0);}
+$('#rNext').addEventListener('click',()=>{rows.push(G.rec);sv('bv.rows',rows);dataStat();cloudPush([G.rec]);
+ if(P.round<6){P.round++;prepRound();}else prefScreen();});
+
+/* ---------- preference ---------- */
+let pPick=null,pPlay=null;
+function prefScreen(){show('pref');pPick=null;$('#oq1').value='';$('#oq2').value='';$('#pDone').disabled=true;
+ $('#plist').innerHTML=P.order.map((c,i)=>`<div class="pref" data-c="${c}"><b><span class="en">Alert from round ${i+1}</span><span class="zh">第 ${i+1} 回合的提示音</span></b><div class="row"><button class="btn ghost" data-play="${c}">▶ <span class="en">Play</span><span class="zh">播放</span></button><button class="btn ghost" data-pick="${c}"><span class="en">Choose</span><span class="zh">選擇</span></button></div></div>`).join('');}
+$('#plist').addEventListener('click',e=>{const pl=e.target.closest('[data-play]'),pk=e.target.closest('[data-pick]');
+ if(pl){if(pPlay)pPlay.stop();pPlay=playAlert(pl.dataset.play);}
+ if(pk){pPick=pk.dataset.pick;document.querySelectorAll('.pref').forEach(x=>x.classList.toggle('on',x.dataset.c===pPick));$('#pDone').disabled=false;}});
+$('#pDone').addEventListener('click',()=>{if(pPlay)pPlay.stop();const a1=$('#oq1').value.trim(),a2=$('#oq2').value.trim();rows.forEach(r=>{if(+r.participant===P.p&&(r.experimenter||'')===(P.exp||'')){r.preferred_alert=pPick;r.q1_differences_noticed=a1;r.q2_effect_on_play=a2}});sv('bv.rows',rows);dataStat();cloudPush(rows.filter(r=>+r.participant===P.p&&(r.experimenter||'')===(P.exp||'')));show('done');});
+$('#back').addEventListener('click',()=>{pidEl.value=P.p+1;showOrder();show('setup');});
+$('#bPractice').addEventListener('click',()=>{ensureAC();startSession(true)});
+$('#bSkip').addEventListener('click',()=>{ensureAC();startSession(false)});
+
+/* ---------- data export ---------- */
+const FIRST=['experimenter','participant','round','condition','sound','level','heard_alert','urgency','annoyance','perceived_speed','perceived_loudness','stress','fatigue','preferred_alert','q1_differences_noticed','q2_effect_on_play','score','S30','S60','S90','S120','pre_rate','post_rate'];
+function csv(){if(!rows.length)return'';const k=FIRST.filter(x=>rows.some(r=>x in r));rows.forEach(r=>Object.keys(r).forEach(x=>{if(!k.includes(x))k.push(x)}));const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ return [k.join(','),...rows.map(r=>k.map(x=>q(r[x])).join(','))].join('\n');}
+function dataStat(){const ps=new Set(rows.map(r=>(r.experimenter||'')+'#'+r.participant)),ex=new Set(rows.map(r=>r.experimenter||'(no name)'));
+ const exs=esc([...ex].join(', ')||'none');$('#dstat').innerHTML=T(`${rows.length} rounds saved from ${ps.size} participant(s), experimenter(s): ${exs}.`,`已儲存 ${rows.length} 回合，來自 ${ps.size} 位受試者；實驗人員：${exs}。`);}
+$('#exp').value=ld('bv.exp','');$('#exp').addEventListener('change',()=>sv('bv.exp',EXP()));
+function parseCSV(t){t=t.replace(/^\ufeff/,'');const out=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c;}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x!==''))out.push(row);row=[]}else f+=c;}
+ row.push(f);if(row.some(x=>x!==''))out.push(row);return out;}
+$('#merge').addEventListener('change',async e=>{let added=0,skipped=0;
+ const key=r=>[r.experimenter,r.participant,r.round,r.timestamp].join('|'),have=new Set(rows.map(key));
+ for(const f of e.target.files){const t=parseCSV(await f.text());if(t.length<2)continue;const h=t[0];
+  for(const line of t.slice(1)){const r={};h.forEach((k,i)=>r[k]=line[i]??'');if(have.has(key(r))){skipped++;continue}have.add(key(r));rows.push(r);added++;}}
+ sv('bv.rows',rows);dataStat();$('#mstat').innerHTML=T(`Added ${added} rounds${skipped?`, skipped ${skipped} already here`:''}.`,`已新增 ${added} 回合${skipped?`，略過 ${skipped} 筆重複資料`:''}。`);e.target.value='';});
+dataStat();
+/* ---------- cloud sync：Google 試算表（Apps Script 網頁應用程式） ---------- */
+const CLOUD_URL='__CLOUD_URL__';
+const rid=r=>[r.experimenter||'',r.participant,r.round,r.timestamp].join('|');
+let cq=ld('bv.cloudq',[]),cBusy=false,cErr=false,cOk=ld('bv.cloudok',0);
+function cloudStat(){const el=$('#cstat');if(!CLOUD_URL||CLOUD_URL.startsWith('__')){el.innerHTML=T('Cloud upload is not set up yet.','尚未設定雲端上傳。');return}
+ el.innerHTML=cq.length?T(`☁ ${cq.length} round(s) waiting to upload${cErr?' (offline, will retry)':'…'}`,`☁ 有 ${cq.length} 回合等待上傳${cErr?'（連線失敗，稍後自動重試）':'…'}`)
+  :T(`☁ All rounds uploaded to the cloud (${cOk} this browser).`,`☁ 所有回合都已上傳到雲端（此瀏覽器共 ${cOk} 筆）。`);}
+function cloudPush(list){if(!CLOUD_URL||CLOUD_URL.startsWith('__'))return;list.forEach(r=>{const o=Object.assign({row_id:rid(r)},r);const i=cq.findIndex(x=>x.row_id===o.row_id);if(i>=0)cq[i]=o;else cq.push(o)});sv('bv.cloudq',cq);cloudFlush();}
+async function cloudFlush(){if(!CLOUD_URL||CLOUD_URL.startsWith('__')||cBusy||!cq.length){cloudStat();return}
+ cBusy=true;cloudStat();const batch=cq.slice(0,50),sent=new Map(batch.map(x=>[x.row_id,JSON.stringify(x)]));
+ try{const res=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rows:batch})});
+  const j=await res.json();if(!j||!j.ok)throw new Error((j&&j.error)||'upload failed');
+  const before=cq.length;cq=cq.filter(x=>sent.get(x.row_id)!==JSON.stringify(x));cOk+=before-cq.length;sv('bv.cloudok',cOk);sv('bv.cloudq',cq);cErr=false;cBusy=false;
+  if(cq.length)cloudFlush();else cloudStat();}
+ catch(e){cErr=true;cBusy=false;cloudStat();setTimeout(cloudFlush,15000);}}
+addEventListener('online',cloudFlush);setInterval(cloudFlush,30000);
+addEventListener('pagehide',()=>{if(cq.length&&CLOUD_URL&&!CLOUD_URL.startsWith('__')&&navigator.sendBeacon){try{navigator.sendBeacon(CLOUD_URL,new Blob([JSON.stringify({rows:cq.slice(0,50)})],{type:'text/plain;charset=utf-8'}))}catch(e){}}});
+cloudFlush();
+let dl=null;
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(d)$('#bDl').hidden=false}).catch(()=>{});
+const inArtifact=!!(window.claude&&window.claude.use);if(!inArtifact)$('#bDl').hidden=false;
+$('#bDl').addEventListener('click',async()=>{const d=new Date(),p2=n=>String(n).padStart(2,'0'),name=`beep_or_voice_data_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.csv`;
+ try{if(dl)await dl.save({filename:name,data:csv()});else{const u=URL.createObjectURL(new Blob(['\ufeff'+csv()],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}}
+ catch(e){$('#csvBox').value=csv();$('#csvBox').hidden=false}});
+const tsv=()=>csv()&&csv().split('\n').length?parseCSV(csv()).map(r=>r.map(v=>String(v).replace(/[\t\n\r]/g,' ')).join('\t')).join('\n'):'';
+$('#bCopy').addEventListener('click',async()=>{const b=$('#bCopy');try{await navigator.clipboard.writeText(tsv());b.innerHTML=T('Copied ✓ now paste in Excel','已複製 ✓ 請貼到 Excel')}catch(e){$('#csvBox').value=tsv();$('#csvBox').hidden=false;$('#csvBox').select();b.innerHTML=T('Select all below + copy','請全選下方內容並複製')}setTimeout(()=>b.innerHTML=T('Copy (paste into Excel)','複製（貼到 Excel）'),3000)});
+$('#bShow').addEventListener('click',()=>{const t=$('#csvBox');t.value=csv();t.hidden=!t.hidden});
+let clr=0;$('#bClear').addEventListener('click',()=>{const b=$('#bClear');if(Date.now()-clr<3000){rows=[];sv('bv.rows',rows);dataStat();b.innerHTML=T('All data deleted ✓','已刪除所有資料 ✓');$('#mstat').innerHTML=T('All data in this browser was deleted. Files you already downloaded are not affected.','此瀏覽器中的資料已全部刪除。已下載的檔案不受影響。');setTimeout(()=>b.innerHTML=T('Clear all data','清除所有資料'),3000);return}clr=Date.now();b.innerHTML=T('Click again to delete everything','再按一次以刪除全部');setTimeout(()=>b.innerHTML=T('Clear all data','清除所有資料'),3000)});
+}
+</script>
+</body></html>
