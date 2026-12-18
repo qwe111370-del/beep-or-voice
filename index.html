@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beep or voice matching game</title>
-<meta name="claude:search" content="A fruit tile matching game (Onet / connect-two style) with a two-minute countdown, built as a human-factors experiment. The experimenter enters a participant number, the page plays six counterbalanced rounds, each with one sound alert (beep or spoken voice, slow, medium or fast repeats) at one minute left, collects 1–7 ratings and exports results as CSV. Cream tiles on a dark plum board with a yellow time bar.">
+<meta name="claude:search" content="A fruit tile matching game (Onet / connect-two style) with a two-minute countdown, built as a human-factors experiment. The experimenter enters a participant number, the page plays six counterbalanced rounds, each with one sound alert (beep or spoken voice, slow, medium or fast repeats) at 30 seconds left, collects 1–7 ratings and exports results as CSV. Cream tiles on a dark plum board with a yellow time bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -77,8 +77,8 @@ body:not(.admin) #setup .grid2{grid-template-columns:1fr!important}
       <div class="row" id="tests"></div>
       <label class="f" style="margin-top:12px"><span class="en">Speech voice (used when no clip is uploaded)</span><span class="zh">語音聲音（未上傳錄音檔時使用）</span><select id="vsel"></select></label>
       <p class="note" style="margin:10px 0 4px"><span class="en">Voice clip:</span><span class="zh">語音檔：</span> <span id="vstat"><span class="en">none uploaded — browser speech used as a fallback</span><span class="zh">未上傳，使用瀏覽器語音</span></span></p>
-      <label class="f"><span class="en">Upload a recording of "One minute left" (mp3 / wav, short)</span><span class="zh">上傳「One minute left」錄音檔（mp3 / wav，短）</span><input id="vfile" type="file" accept="audio/*"></label>
-      <p class="note"><span class="en">A recorded clip sounds the same on every computer; browser speech varies. Every alert plays from second 60 to 70 of the game (60 to 50 s left). Beep: a double beep (beep-beep), then a pause, then repeat, same volume. A slow: long 0.3 s beeps, 0.25 s apart, 2 s pause. B medium: 0.15 s beeps, 0.12 s apart, 1 s pause. C fast: short 0.07 s beeps, 0.05 s apart, 0.25 s pause. Voice: says the phrase, pauses, then repeats: D soft, slow speech (0.75×), normal pitch, 1 s pause; E medium, faster (1.4×), higher and tenser pitch, 0.5 s pause; F loud, very fast (2×), high shrill pitch, 0.25 s pause; volumes 10% / 50% / 100% of max (−20 / −6 / 0 dB). Set the laptop volume so that F is loud but comfortable. Beep volume is 0.3; fine-tune it by ear in Settings.</span><span class="zh">錄音檔在每台電腦上聽起來都一樣；瀏覽器語音會因電腦而異。所有提示都在遊戲第 60 到 70 秒播放（剩下 60 到 50 秒）。嗶聲：「嗶嗶」兩聲後停頓再重複，音量相同。A 慢：每聲 0.3 秒，間隔 0.25 秒，停頓 2 秒。B 中：每聲 0.15 秒，間隔 0.12 秒，停頓 1 秒。C 快：每聲 0.07 秒，間隔 0.05 秒，停頓 0.25 秒。語音：說完一句後停頓再重複：D 小聲、慢速（0.75 倍）、正常音調、停頓 1 秒；E 中等、較快（1.4 倍）、音調較高、停頓 0.5 秒；F 大聲、很快（2 倍）、尖銳高音、停頓 0.25 秒；音量為最大值的 10% / 50% / 100%（−20 / −6 / 0 dB）。請調整筆電音量，讓 F 夠大聲但不刺耳。嗶聲音量為 0.3，可在設定中依聽感微調。</span></p>
+      <label class="f"><span class="en">Upload a recording of "Thirty seconds left" (mp3 / wav, short)</span><span class="zh">上傳「Thirty seconds left」錄音檔（mp3 / wav，短）</span><input id="vfile" type="file" accept="audio/*"></label>
+      <p class="note"><span class="en">A recorded clip sounds the same on every computer; browser speech varies. Every alert plays from second 90 to 100 of the game (30 to 20 s left). Beep: a double beep (beep-beep), then a pause, then repeat, same volume. A slow: long 0.3 s beeps, 0.25 s apart, 2 s pause. B medium: 0.15 s beeps, 0.12 s apart, 1 s pause. C fast: short 0.07 s beeps, 0.05 s apart, 0.25 s pause. Voice: says the phrase, pauses, then repeats: D soft, slow speech (0.75×), normal pitch, 2 s pause; E medium, faster (1.4×), higher and tenser pitch, 1 s pause; F loud, very fast (2×), high shrill pitch, 0.5 s pause; volumes 10% / 50% / 100% of max (−20 / −6 / 0 dB). Set the laptop volume so that F is loud but comfortable. Beep volume is 0.3; fine-tune it by ear in Settings.</span><span class="zh">錄音檔在每台電腦上聽起來都一樣；瀏覽器語音會因電腦而異。所有提示都在遊戲第 90 到 100 秒播放（剩下 30 到 20 秒）。嗶聲：「嗶嗶」兩聲後停頓再重複，音量相同。A 慢：每聲 0.3 秒，間隔 0.25 秒，停頓 2 秒。B 中：每聲 0.15 秒，間隔 0.12 秒，停頓 1 秒。C 快：每聲 0.07 秒，間隔 0.05 秒，停頓 0.25 秒。語音：說完一句後停頓再重複：D 小聲、慢速（0.75 倍）、正常音調、停頓 2 秒；E 中等、較快（1.4 倍）、音調較高、停頓 1 秒；F 大聲、很快（2 倍）、尖銳高音、停頓 0.5 秒；音量為最大值的 10% / 50% / 100%（−20 / −6 / 0 dB）。請調整筆電音量，讓 F 夠大聲但不刺耳。嗶聲音量為 0.3，可在設定中依聽感微調。</span></p>
     </div>
   </div>
   <div class="card adm" style="margin-top:20px">
@@ -133,7 +133,7 @@ body:not(.admin) #setup .grid2{grid-template-columns:1fr!important}
   <div id="wrap"><div id="board"></div><svg id="path"></svg>
     <div class="ov" id="ready"><div class="box"><div class="lt" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="zh">中文</button></div><h2 id="rTitle">Round 1 of 6</h2>
       <p><span class="en">Click two matching pictures that can be joined by a line with <b>no more than two turns</b> and nothing in the way. The line may run around the edge of the board. Score as many points as you can in 2 minutes. A new board appears if you clear one.</span><span class="zh">點選兩張相同的圖案，兩者之間須能以<b>不超過兩個轉彎</b>的線連接，且路徑上沒有阻擋。連線可以繞過盤面外圍。請在 2 分鐘內盡量取得最高分。清空盤面後會出現新的盤面。</span></p>
-      <div id="hear" class="row" style="justify-content:center;margin:0 0 14px" hidden><span class="note" style="width:100%"><span class="en">In the real rounds you will hear one of these alerts when <b>one minute is left</b>:</span><span class="zh">正式回合中，剩下一分鐘時會播放以下其中一種提示音：</span></span><button class="btn ghost" data-h="B">▶ <span class="en">Hear beep alert</span><span class="zh">聽嗶聲提示</span></button><button class="btn ghost" data-h="E">▶ <span class="en">Hear voice alert</span><span class="zh">聽語音提示</span></button></div>
+      <div id="hear" class="row" style="justify-content:center;margin:0 0 14px" hidden><span class="note" style="width:100%"><span class="en">In the real rounds you will hear one of these alerts when <b>30 seconds are left</b>:</span><span class="zh">正式回合中，剩下 30 秒時會播放以下其中一種提示音：</span></span><button class="btn ghost" data-h="B">▶ <span class="en">Hear beep alert</span><span class="zh">聽嗶聲提示</span></button><button class="btn ghost" data-h="E">▶ <span class="en">Hear voice alert</span><span class="zh">聽語音提示</span></button></div>
       <button class="btn" id="go"><span class="en">Start</span><span class="zh">開始</span></button></div></div>
   </div>
 </section>
@@ -186,7 +186,7 @@ const williams=p=>WILL.map(x=>CODES[(x+orderRow(p))%6]);
 const randOrder=()=>{const a=[...CODES];for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let curOrder=null;
 const orderFor=p=>S.orderMode==='williams'?williams(p):(curOrder||(curOrder=randOrder()));
-const DEF={dur:120,alertAt:60,win:10,slow:2,medium:1,fast:0.25,lenSlow:0.3,lenMed:0.15,lenFast:0.07,inSlow:0.25,inMed:0.12,inFast:0.05,hzSlow:1000,hzMed:1000,hzFast:1000,gapSoft:1,gapMed:0.5,gapLoud:0.25,rateSoft:0.75,rateMed:1.4,rateLoud:2,pitchSoft:1,pitchMed:1.5,pitchLoud:2,voiceBase:1,soft:10,mid:50,loud:100,rows:8,cols:12,types:20,freq:1000,beepLen:0.15,vol:0.3,voiceName:'',practice:60,timer:'bar',orderMode:'williams',seed:2026,voiceText:'One minute left'};
+const DEF={dur:120,alertAt:30,win:10,slow:2,medium:1,fast:0.25,lenSlow:0.3,lenMed:0.15,lenFast:0.07,inSlow:0.25,inMed:0.12,inFast:0.05,hzSlow:1000,hzMed:1000,hzFast:1000,gapSoft:2,gapMed:1,gapLoud:0.5,rateSoft:0.75,rateMed:1.4,rateLoud:2,pitchSoft:1,pitchMed:1.5,pitchLoud:2,voiceBase:1,soft:10,mid:50,loud:100,rows:8,cols:12,types:20,freq:1000,beepLen:0.15,vol:0.3,voiceName:'',practice:60,timer:'bar',orderMode:'williams',seed:2026,voiceText:'Thirty seconds left'};
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const T=(e,z)=>`<span class="en">${e}</span><span class="zh">${z}</span>`;
@@ -200,6 +200,8 @@ if(!S.pitchV6){S.pitchMed=1.5;S.pitchLoud=2;S.pitchV6=1;sv('bv.settings7',S);}
 if(!S.voiceV5){S.soft=10;S.mid=50;S.loud=100;S.rateSoft=0.75;S.rateMed=1.4;S.rateLoud=2;S.voiceV5=1;sv('bv.settings7',S);}
 if(!S.orderV7){S.orderMode='williams';S.orderV7=1;sv('bv.settings7',S);}
 if(!S.beepV4){if(S.slow===3)S.slow=2;S.beepV4=1;sv('bv.settings7',S);}
+/* 2026-12-18 教授建議：提示改在剩 30 秒；語音句後停頓加倍，降低重複頻率 */
+if(!S.alert30V8){S.alertAt=30;S.gapSoft=2;S.gapMed=1;S.gapLoud=0.5;S.voiceText='Thirty seconds left';S.alert30V8=1;sv('bv.settings7',S);}
 const EXP=()=>($('#exp').value||'').trim();
 const setLang=v=>{document.body.classList.remove('l-en','l-zh','l-both');document.body.classList.add('l-'+v);$('#lang').value=v;document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===v));sv('bv.lang',v)};
 {const l0=ld('bv.lang','en');setLang(l0==='zh'?'zh':'en');}
@@ -231,8 +233,8 @@ let ac=null;
 const ensureAC=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
 const va=new Audio();va.preload='auto';let voiceDur=null,hasVoice=false;
 va.addEventListener('loadedmetadata',()=>{voiceDur=va.duration;$('#vstat').innerHTML=T(`recorded clip loaded (${voiceDur.toFixed(2)} s)`,`已載入錄音檔（${voiceDur.toFixed(2)} 秒）`)});
-function setVoice(url,save){va.src=url;hasVoice=true;if(save&&!sv('bv.voice',url))$('#vstat').innerHTML+=T(' (too large to remember — re-upload next time)','（檔案太大無法記住，下次請重新上傳）');}
-const stored=ld('bv.voice',null);if(stored)setVoice(stored,false);else setVoice('audio/one_minute_left.mp3?v=2',false);/* 預設錄音檔：所有受測者聽到同一個聲音 */
+function setVoice(url,save){va.src=url;hasVoice=true;if(save&&!sv('bv.voice30',url))$('#vstat').innerHTML+=T(' (too large to remember — re-upload next time)','（檔案太大無法記住，下次請重新上傳）');}
+const stored=ld('bv.voice30',null);if(stored)setVoice(stored,false);else setVoice('audio/thirty_seconds_left.mp3?v=1',false);/* 預設錄音檔：所有受測者聽到同一個聲音 */
 $('#vfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setVoice(r.result,true);r.readAsDataURL(f);});
 
 function playAlert(code){
@@ -353,7 +355,7 @@ function finish(aborted){
  const after=a===null?[]:G.match.filter(x=>x>=a),rt=(x,y)=>x===''||y===''?'':+((x-y)/30).toFixed(3);
  G.rec={experimenter:P.host,participant_code:P.exp,language:$('#lang').value,participant:P.p,order:P.order.join(''),order_mode:S.orderMode,round:P.round,condition:G.code,sound:snd,level,interval_s:A?A.iv:'',pause_s:A?A.gap:'',beep_len_s:A&&snd==='beep'?A.L:'',beep_inner_gap_s:A&&snd==='beep'?A.IG:'',beep_hz:A&&snd==='beep'?A.HZ:'',
   alert_plays:A?A.reps:'',volume:A?A.vol:'',voice_speed:A&&snd==='voice'?A.speed:'',voice_pitch:A&&snd==='voice'?A.pitch:'',
-  score:G.score,S30:sn(30),S60:sn(60),S90:sn(90),S120:sn(120),pre_rate:rt(sn(60),sn(30)),post_rate:rt(sn(90),sn(60)),
+  score:G.score,S30:sn(30),S60:sn(60),S90:sn(90),S120:sn(120),pre_rate:rt(sn(90),sn(60)),post_rate:rt(sn(120),sn(90)),
   pairs_cleared:G.match.length,boards_cleared:G.boards,
   pairs_before_alert:a===null?G.match.length:cnt(G.match,x=>x<a),pairs_after_alert:after.length,
   mistakes_total:G.mis.length,mistakes_before_alert:a===null?G.mis.length:cnt(G.mis,x=>x<a),
